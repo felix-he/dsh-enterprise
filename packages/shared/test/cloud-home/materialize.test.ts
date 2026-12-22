@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { createHash, generateKeyPairSync } from 'node:crypto';
 import {
   copyFileSync,
   existsSync,
@@ -11,7 +11,6 @@ import {
 } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   packTar,
@@ -20,9 +19,10 @@ import {
   writeArtifactCrypto,
 } from '../../src/index.js';
 
-const repoRoot = fileURLToPath(new URL('../../../..', import.meta.url));
-const priv = readFileSync(join(repoRoot, 'keys', 'dev-signing.pem'), 'utf8');
-const pub = readFileSync(join(repoRoot, 'keys', 'dev-signing.pub.pem'), 'utf8');
+// 测试用 ed25519 密钥对：不依赖本机 keys/（该目录不入库）
+const { privateKey, publicKey } = generateKeyPairSync('ed25519');
+const priv = privateKey.export({ type: 'pkcs8', format: 'pem' }).toString();
+const pub = publicKey.export({ type: 'spki', format: 'pem' }).toString();
 
 const TEST_MATERIALIZE_ACCOUNT = { username: 'test', displayName: null as string | null };
 

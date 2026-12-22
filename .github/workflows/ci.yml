@@ -20,4 +20,6 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm lint
+      # 开发签名密钥不入库；服务端登记模块加载时读取公钥
+      - run: pnpm keys:generate
       - run: pnpm test
