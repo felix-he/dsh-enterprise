@@ -38,7 +38,7 @@
 - 官方 DeepSeek Harness 桌面（Windows）
 - 云端 home 需要 Linux、Docker，以及本仓库构建的云 home 底镜像
 
-当前默认从源码运行。本仓库暂不发布公共容器镜像或安装包。
+当前默认从源码运行。本仓库暂不发布公共容器镜像或安装包。仓库发行版本见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 快速开始
 
@@ -63,6 +63,7 @@ pnpm dev
 | ---------------------------- | -------------------------- |
 | [开发说明](DEVELOPMENT.md)   | 本机启动、装配包、验收命令 |
 | [生产部署](deploy/README.md) | Linux 单机编排             |
+| [变更说明](CHANGELOG.md)     | 仓库发行版本               |
 | [贡献指南](CONTRIBUTING.md)  | 开发约定与提交前检查       |
 | [安全说明](SECURITY.md)      | 漏洞报告与部署红线         |
 
