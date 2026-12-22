@@ -18,7 +18,6 @@
  *   已声明边界；域层 message（警示/错误）原文直呈不翻译。
  * @author felix-he
  */
-/* global setInterval, clearInterval */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { formatPluginSubmitSuccess } from '../../../extension-market/lib/market/format-plugin-submit-success.js';
 import { marketCall } from '../rpc.js';

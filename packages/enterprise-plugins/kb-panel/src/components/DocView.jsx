@@ -1,4 +1,3 @@
-/* global URL, Blob, AbortController */
 // KB 面板 · 文档视图（文档头部 / 附件嵌入 / wikilink 解析）：react-markdown + remark-gfm + @flowershow/remark-wiki-link
 // 集成形态（选型实证）：插件在 mdast 层把 [[...]] / ![[...]] 产出为带 data.hName（'a'/'img'/...）
 // 的节点 → remark-rehype 变标准 hast 元素 → 本组件经 components.a / components.img（hast 标签名映射）

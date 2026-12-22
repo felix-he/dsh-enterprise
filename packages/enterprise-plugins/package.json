@@ -6,6 +6,9 @@
   "scripts": {
     "test": "vitest run enterprise-publish extension-market market-panel kb-panel kb-tools enterprise-account"
   },
+  "dependencies": {
+    "@dsh-enterprise/shared": "workspace:*"
+  },
   "devDependencies": {
     "vitest": "^5.0.5"
   }

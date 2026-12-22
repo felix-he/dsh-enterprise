@@ -8,7 +8,6 @@
  *   三态状态文案见 status-text.js，与 plugin_market 工具 render 逐字一致，不翻译。
  * @author felix-he
  */
-/* global document, setTimeout, clearTimeout */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { marketCall } from '../rpc.js';
 import { t } from '../locale.js';
@@ -88,7 +87,7 @@ function EmptyState({ title, hint }) {
 function BrowseBody({ entries, orphaned, tab, appliedKeyword, openId, locked, onOpen, onInstall }) {
   const visible = entries.filter((entry) => entry.type === tab);
   const searching = typeof appliedKeyword === 'string' && appliedKeyword !== '';
-  let list = null;
+  let list;
   if (entries.length === 0 && searching) {
     list = <EmptyState title={t('emptySearch')} hint={t('emptySearchHint')} />;
   } else if (entries.length === 0) {

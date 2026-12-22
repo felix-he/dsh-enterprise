@@ -1,4 +1,3 @@
-/* global setTimeout, clearTimeout */
 // KB 面板 · 搜索框（轻件手写）：输入防抖 300ms 触发，回车立即触发
 // 非受控（内部 state）；Panel 以 key={vaultId} 挂载实现切 vault 时重置
 import { useEffect, useRef, useState } from 'react';

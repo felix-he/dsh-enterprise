@@ -14,8 +14,6 @@ import {
 } from '../../src/model/credentials.js';
 import type { ModelProfilePatchInput } from '../../src/model/patch.js';
 
-const TRIM_BLOCK_ID = 'trim:v7';
-
 const sampleCatalog = (apiKeyEnv = 'ANTHROPIC_API_KEY'): PatchProviderInput => ({
   providerId: 'anthropic',
   displayName: 'Anthropic',
@@ -79,10 +77,6 @@ describe('collectLlmPiAiApiKeyEnvs', () => {
 
 describe('applyModelProfileToCredentials', () => {
   it('全量覆盖：官方与两条提供商密钥更新，企业 ref 原样', () => {
-    const patch = patchWithUserAndTrim(
-      renderLlmPiAiUserEntry([sampleCatalog(), sampleCustom()]),
-      '- id: agent-default-model\n  config:\n    provider: deepseek-official\n',
-    );
     const out = applyModelProfileToCredentials(enterpriseCreds(), docFull());
     expect(out).toContain('  ENTERPRISE_KB: kct-fixture');
     expect(out).toContain('  ENTERPRISE_SUBMIT: est-fixture');
@@ -174,8 +168,8 @@ describe('applyModelProfileToCredentials', () => {
     });
     expect(out).toContain(`  ${DEEPSEEK_CREDENTIAL_REF}: "${secret.replace(/"/g, '\\"')}"`);
     expect(out).toContain(`  ANTHROPIC_API_KEY: "${secret.replace(/"/g, '\\"')}"`);
-    const dsMatch = out.match(new RegExp(`^  ${DEEPSEEK_CREDENTIAL_REF}: (.+)$`, 'm'));
-    const antMatch = out.match(/^  ANTHROPIC_API_KEY: (.+)$/m);
+    const dsMatch = out.match(new RegExp(`^ {2}${DEEPSEEK_CREDENTIAL_REF}: (.+)$`, 'm'));
+    const antMatch = out.match(/^ {2}ANTHROPIC_API_KEY: (.+)$/m);
     expect(dsMatch).toBeTruthy();
     expect(antMatch).toBeTruthy();
     const parseQuoted = (raw: string) => {

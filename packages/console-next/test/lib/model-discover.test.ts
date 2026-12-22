@@ -7,7 +7,6 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   buildDiscoverRequest,
   canStartDiscover,
-  DISCOVER_ERRORS,
   DISCOVER_FORM_ERRORS,
   resolveDiscoverModelIds,
 } from '../../src/lib/model-discover';
