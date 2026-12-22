@@ -1,0 +1,25 @@
+{
+  "$schema": "./trim-profile.schema.md",
+  "version": 9,
+  "patches": [
+    { "id": "llm-deepseek-account", "action": "disable" },
+    { "id": "session-telemetry-otel", "action": "disable" },
+    { "id": "ui-brand-official", "action": "disable" },
+    { "id": "session-title-llm", "action": "disable" },
+    {
+      "id": "desktop-product-telemetry",
+      "action": "config",
+      "config": {
+        "scheduledDelayMillis": 30000,
+        "timeoutMillis": 15000,
+        "exportTimeoutMillis": 20000,
+        "shutdownTimeoutMillis": 2000,
+        "serviceName": "deepseek-harness-desktop",
+        "serviceVersion": "!!js process.env.DSH_CLIENT_VERSION",
+        "endpoint": "${SERVER_URL}/api/telemetry/otlp"
+      }
+    },
+    { "id": "ui-settings-account", "action": "disable" },
+    { "id": "ui-account-notifications", "action": "disable" }
+  ]
+}

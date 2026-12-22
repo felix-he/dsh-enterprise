@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "Enterprise Account Identity",
+    "description": "Shows enterprise account identity in the settings launcher: glyph avatar, display name and username; menu offers Settings only."
+  },
+  "panel": {
+    "settings": "Settings",
+    "defaultDisplayName": "Enterprise account"
+  }
+}

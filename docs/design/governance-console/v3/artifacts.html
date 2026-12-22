@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>装配包 · DSH 企业治理控制台</title>
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body data-page="artifacts" data-title="装配包">
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="page-title-row">
+              <h1>装配包</h1>
+              <span class="badge">企业封装</span>
+            </div>
+            <p class="page-desc">装配包把桌面版本、插件集合与裁剪规则固定成可下发的一层。它的适配锚必须大于等于待发布桌面版本，否则桌面发布会因「适配锚落后」被拒绝。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" type="button" data-toast="已刷新装配包列表">
+              <svg class="icon"><use href="#i-refresh"/></svg>刷新
+            </button>
+            <button class="btn btn--primary" type="button" data-dialog="dlg-register" data-dialog-title="登记装配包" data-dialog-desc="登记后即可用于桌面版本发布；登记本身不会切换任何终端状态。" data-dialog-wide="1">
+              <svg class="icon"><use href="#i-plus"/></svg>登记装配包
+            </button>
+          </div>
+        </div>
+
+        <div class="alert alert--warn" role="alert">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          <div class="alert-body">
+            <p class="alert-title">适配锚落后于待发布桌面版本</p>
+            <p class="alert-desc">桌面 3.9.0 等待发布，但最新装配包 dsh-desktop-enterprise@1.0.1 只锚定到 3.8.4。登记一个锚定 3.9.0 的装配包后，桌面发布会自动解除拦截。</p>
+          </div>
+          <div class="alert-action">
+            <button class="btn btn--sm" type="button" data-dialog="dlg-register" data-dialog-title="登记适配 3.9.0 的装配包" data-dialog-desc="适配锚填 3.9.0 或更高版本。">立即登记</button>
+          </div>
+        </div>
+
+        <section class="metrics metrics--3" aria-label="装配包关键指标">
+          <div class="card metric">
+            <div class="metric-label"><span class="dot dot--ok"></span>已登记版本</div>
+            <div class="metric-value">4<small>个</small></div>
+            <div class="metric-hint">另 1 个已撤回，仍可查询</div>
+          </div>
+          <div class="card metric">
+            <div class="metric-label"><span class="dot"></span>覆盖桌面版本</div>
+            <div class="metric-value">3<small>个</small></div>
+            <div class="metric-hint">3.8.0 / 3.8.2 / 3.8.4</div>
+          </div>
+          <div class="card metric metric--danger">
+            <div class="metric-label"><span class="dot dot--warn"></span>最新适配锚</div>
+            <div class="metric-value">3.8.4</div>
+            <div class="metric-hint">低于待发布 3.9.0</div>
+          </div>
+        </section>
+
+        <section class="card" data-filter-scope aria-labelledby="artListTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="artListTitle">装配包列表</h2>
+              <p class="card-sub">同一装配包下按版本倒序；撤回版本保留记录但不参与发布</p>
+            </div>
+            <div class="card-head-right"><span class="badge">共 5 条</span></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="row" data-chip-group="status" data-value="all">
+              <button class="chip is-active" type="button" data-chip="all" aria-pressed="true">全部 <span class="chip-count">5</span></button>
+              <button class="chip" type="button" data-chip="registered" aria-pressed="false">已登记 <span class="chip-count">4</span></button>
+              <button class="chip" type="button" data-chip="withdrawn" aria-pressed="false">已撤回 <span class="chip-count">1</span></button>
+            </div>
+            <select class="select" data-filter="artifact" aria-label="按装配包筛选">
+              <option value="all">全部装配包</option>
+              <option value="dsh-desktop-enterprise">dsh-desktop-enterprise</option>
+              <option value="dsh-desktop-enterprise-lite">dsh-desktop-enterprise-lite</option>
+            </select>
+            <div class="toolbar-right">
+              <label class="search-field">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input class="input" type="search" placeholder="搜索版本或桌面版本" data-filter="q" aria-label="搜索装配包" />
+              </label>
+              <span>显示 <b data-filter-count>5</b> / 5</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>装配包</th>
+                  <th>版本</th>
+                  <th>适配桌面</th>
+                  <th class="td-num">插件</th>
+                  <th class="td-num">裁剪</th>
+                  <th class="td-num">文件</th>
+                  <th class="td-num">大小</th>
+                  <th>状态</th>
+                  <th>登记时间</th>
+                  <th class="td-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-row data-search="dsh-desktop-enterprise 1.0.1 3.8.4 12 插件" data-f-status="registered" data-f-artifact="dsh-desktop-enterprise">
+                  <td><span class="cell-name">dsh-desktop-enterprise</span><span class="badge cell-flag">标准版</span></td>
+                  <td class="mono">1.0.1</td>
+                  <td><span class="badge">3.8.4</span></td>
+                  <td class="mono td-num">12</td>
+                  <td class="mono td-num">3</td>
+                  <td class="mono td-num">148</td>
+                  <td class="mono td-num">60.0 MB</td>
+                  <td><span class="badge badge--ok">已登记</span></td>
+                  <td class="mono">11-06 20:14</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" data-sheet="tpl-artifact" data-sheet-wide="1" data-sheet-title="dsh-desktop-enterprise" data-sheet-sub="装配包 1.0.1 · 适配桌面 3.8.4"
+                      data-v-name="dsh-desktop-enterprise" data-v-version="1.0.1" data-v-desktop="3.8.4" data-v-manifest="3f81c0a4e97b25d6" data-v-at="2026-11-06 20:14"
+                      data-v-plugins="12" data-v-trims="3" data-v-files="148" data-v-size="62,914,560 B（60.0 MB）">查看</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="撤回 1.0.1" data-confirm-desc="撤回会从可发布集合中移除该版本；已下发的终端不受影响，但无法再回退到它。" data-confirm-ok="撤回" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已撤回装配包 1.0.1">撤回</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="dsh-desktop-enterprise 1.0.0 3.8.2 11 插件" data-f-status="registered" data-f-artifact="dsh-desktop-enterprise">
+                  <td><span class="cell-name">dsh-desktop-enterprise</span><span class="badge cell-flag">标准版</span></td>
+                  <td class="mono">1.0.0</td>
+                  <td><span class="badge">3.8.2</span></td>
+                  <td class="mono td-num">11</td>
+                  <td class="mono td-num">3</td>
+                  <td class="mono td-num">142</td>
+                  <td class="mono td-num">57.0 MB</td>
+                  <td><span class="badge badge--ok">已登记</span></td>
+                  <td class="mono">11-04 22:41</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" data-sheet="tpl-artifact" data-sheet-wide="1" data-sheet-title="dsh-desktop-enterprise" data-sheet-sub="装配包 1.0.0 · 适配桌面 3.8.2"
+                      data-v-name="dsh-desktop-enterprise" data-v-version="1.0.0" data-v-desktop="3.8.2" data-v-manifest="0a7d3e51c4b92f68" data-v-at="2026-11-04 22:41"
+                      data-v-plugins="11" data-v-trims="3" data-v-files="142" data-v-size="59,768,832 B（57.0 MB）">查看</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="撤回 1.0.0" data-confirm-desc="撤回会从可发布集合中移除该版本；已下发的终端不受影响。" data-confirm-ok="撤回" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已撤回装配包 1.0.0">撤回</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="dsh-desktop-enterprise 0.9.3 3.8.0 撤回" data-f-status="withdrawn" data-f-artifact="dsh-desktop-enterprise">
+                  <td><span class="cell-name">dsh-desktop-enterprise</span><span class="badge cell-flag">标准版</span></td>
+                  <td class="mono">0.9.3</td>
+                  <td><span class="badge">3.8.0</span></td>
+                  <td class="mono td-num">10</td>
+                  <td class="mono td-num">2</td>
+                  <td class="mono td-num">137</td>
+                  <td class="mono td-num">55.0 MB</td>
+                  <td><span class="badge badge--danger">已撤回</span></td>
+                  <td class="mono">10-18 18:02</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" data-sheet="tpl-artifact" data-sheet-wide="1" data-sheet-title="dsh-desktop-enterprise" data-sheet-sub="装配包 0.9.3 · 已撤回 · 适配桌面 3.8.0"
+                      data-v-name="dsh-desktop-enterprise" data-v-version="0.9.3" data-v-desktop="3.8.0" data-v-manifest="c62b91f07a4e35d8" data-v-at="2026-10-18 18:02"
+                      data-v-plugins="10" data-v-trims="2" data-v-files="137" data-v-size="57,671,680 B（55.0 MB）">查看</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="删除 0.9.3" data-confirm-desc="将永久清除登记记录与落盘文件；已登记版本须先撤回。" data-confirm-ok="删除" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已删除装配包 0.9.3">删除</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="dsh-desktop-enterprise-lite 0.4.2 3.8.4 6 插件 轻量版" data-f-status="registered" data-f-artifact="dsh-desktop-enterprise-lite">
+                  <td><span class="cell-name">dsh-desktop-enterprise-lite</span><span class="badge cell-flag">轻量版</span></td>
+                  <td class="mono">0.4.2</td>
+                  <td><span class="badge">3.8.4</span></td>
+                  <td class="mono td-num">6</td>
+                  <td class="mono td-num">5</td>
+                  <td class="mono td-num">96</td>
+                  <td class="mono td-num">40.0 MB</td>
+                  <td><span class="badge badge--ok">已登记</span></td>
+                  <td class="mono">11-05 09:33</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" data-sheet="tpl-artifact" data-sheet-wide="1" data-sheet-title="dsh-desktop-enterprise-lite" data-sheet-sub="装配包 0.4.2 · 适配桌面 3.8.4"
+                      data-v-name="dsh-desktop-enterprise-lite" data-v-version="0.4.2" data-v-desktop="3.8.4" data-v-manifest="8e14d0b7c39a526f" data-v-at="2026-11-05 09:33"
+                      data-v-plugins="6" data-v-trims="5" data-v-files="96" data-v-size="41,943,040 B（40.0 MB）">查看</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="撤回 lite 0.4.2" data-confirm-desc="撤回会从可发布集合中移除该版本。" data-confirm-ok="撤回" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已撤回装配包 lite 0.4.2">撤回</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="dsh-desktop-enterprise-lite 0.4.1 3.8.2 6 插件 轻量版" data-f-status="registered" data-f-artifact="dsh-desktop-enterprise-lite">
+                  <td><span class="cell-name">dsh-desktop-enterprise-lite</span><span class="badge cell-flag">轻量版</span></td>
+                  <td class="mono">0.4.1</td>
+                  <td><span class="badge">3.8.2</span></td>
+                  <td class="mono td-num">6</td>
+                  <td class="mono td-num">5</td>
+                  <td class="mono td-num">94</td>
+                  <td class="mono td-num">39.8 MB</td>
+                  <td><span class="badge badge--ok">已登记</span></td>
+                  <td class="mono">10-29 15:20</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" data-sheet="tpl-artifact" data-sheet-wide="1" data-sheet-title="dsh-desktop-enterprise-lite" data-sheet-sub="装配包 0.4.1 · 适配桌面 3.8.2"
+                      data-v-name="dsh-desktop-enterprise-lite" data-v-version="0.4.1" data-v-desktop="3.8.2" data-v-manifest="b07c9a41e5283df6" data-v-at="2026-10-29 15:20"
+                      data-v-plugins="6" data-v-trims="5" data-v-files="94" data-v-size="41,680,896 B（39.8 MB）">查看</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="撤回 lite 0.4.1" data-confirm-desc="撤回会从可发布集合中移除该版本。" data-confirm-ok="撤回" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已撤回装配包 lite 0.4.1">撤回</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="empty" data-empty hidden>
+            <svg class="icon"><use href="#i-package"/></svg>
+            <strong>没有匹配的装配包</strong>
+            <p>调整装配包或状态筛选后再试。</p>
+          </div>
+          <p class="hint" style="margin:0; padding:4px 16px 12px">
+            已登记版本须先撤回；已撤回版本可删除登记记录与落盘文件，删除后不可恢复。
+          </p>
+          <div class="card-foot">
+            <span>已登记 4 个版本，覆盖 3 个桌面版本；撤回不影响已下发终端</span>
+            <span>按登记时间倒序</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== 详情 Sheet ========== -->
+  <template id="tpl-artifact">
+    <div>
+      <dl class="kv">
+        <dt>装配包标识</dt><dd class="mono">{{name}}</dd>
+        <dt>版本</dt><dd class="mono">{{version}}</dd>
+        <dt>适配桌面</dt><dd><span class="badge">{{desktop}}</span></dd>
+        <dt>清单摘要</dt><dd class="mono">{{manifest}}</dd>
+        <dt>规模</dt><dd>{{plugins}} 个插件 · {{trims}} 条裁剪 · {{files}} 个文件</dd>
+        <dt>体积</dt><dd class="mono">{{size}}</dd>
+        <dt>登记时间</dt><dd class="mono">{{at}}</dd>
+      </dl>
+    </div>
+
+    <div class="tabs" style="margin:0 -16px; padding:0 16px">
+      <button class="tab is-active" type="button" data-tab="comp" data-tab-group="art">组成</button>
+      <button class="tab" type="button" data-tab="files" data-tab-group="art">文件</button>
+      <button class="tab" type="button" data-tab="verify" data-tab-group="art">校验</button>
+    </div>
+
+    <div data-tab-panel="comp" data-tab-panel-group="art">
+      <div class="check-list">
+        <div class="check-row" style="cursor:default">
+          <svg class="icon" style="color:hsl(var(--muted-foreground))"><use href="#i-boxes"/></svg>
+          <div class="check-main"><p class="check-name">桌面运行时</p><p class="check-meta mono">{{desktop}} · 完整包，未裁剪</p></div>
+          <span class="badge">必需</span>
+        </div>
+        <div class="check-row" style="cursor:default">
+          <svg class="icon" style="color:hsl(var(--muted-foreground))"><use href="#i-blocks"/></svg>
+          <div class="check-main"><p class="check-name">插件集合</p><p class="check-meta">{{plugins}} 个已上架插件，按共享依赖去重</p></div>
+          <span class="badge">已锁定</span>
+        </div>
+        <div class="check-row" style="cursor:default">
+          <svg class="icon" style="color:hsl(var(--muted-foreground))"><use href="#i-filter"/></svg>
+          <div class="check-main"><p class="check-name">裁剪规则</p><p class="check-meta">{{trims}} 条：遥测字段、示例工程、调试面板</p></div>
+          <span class="badge">已应用</span>
+        </div>
+      </div>
+    </div>
+
+    <div data-tab-panel="files" data-tab-panel-group="art" hidden>
+      <div class="file-list">
+        <div class="file-row"><svg class="icon"><use href="#i-folder"/></svg>dist/<span class="file-size">—</span></div>
+        <div class="file-row"><svg class="icon"><use href="#i-folder"/></svg>dist/enterprise/<span class="file-size">—</span></div>
+        <div class="file-row"><svg class="icon"><use href="#i-file"/></svg>manifest.json<span class="file-size mono">4.2 KB</span></div>
+        <div class="file-row"><svg class="icon"><use href="#i-file"/></svg>plugins.lock.json<span class="file-size mono">18.6 KB</span></div>
+        <div class="file-row"><svg class="icon"><use href="#i-file"/></svg>trims.json<span class="file-size mono">2.1 KB</span></div>
+        <div class="file-row"><svg class="icon"><use href="#i-file"/></svg>desktop-{{desktop}}.zip<span class="file-size mono">{{size}}</span></div>
+      </div>
+      <p class="hint" style="margin-top:8px">展示清单文件。完整文件树共 {{files}} 个条目。</p>
+    </div>
+
+    <div data-tab-panel="verify" data-tab-panel-group="art" hidden>
+      <div class="steps">
+        <div class="step step--done">
+          <span class="step-dot"><svg class="icon"><use href="#i-check"/></svg></span>
+          <div class="step-body"><p class="step-title">清单完整性</p><p class="step-meta mono">{{manifest}} · 与登记记录一致</p></div>
+        </div>
+        <div class="step step--done">
+          <span class="step-dot"><svg class="icon"><use href="#i-check"/></svg></span>
+          <div class="step-body"><p class="step-title">插件兼容范围</p><p class="step-meta">{{plugins}} 个插件全部声明兼容 {{desktop}}</p></div>
+        </div>
+        <div class="step step--done">
+          <span class="step-dot"><svg class="icon"><use href="#i-check"/></svg></span>
+          <div class="step-body"><p class="step-title">红线复扫</p><p class="step-meta">0 项违规 · 与插件上架时一致</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div data-sheet-foot>
+      <button class="btn" type="button" data-close>关闭</button>
+      <button class="btn" type="button" data-toast="已复制清单摘要">复制清单摘要</button>
+      <button class="btn btn--primary" type="button" data-close data-toast="已开始下载装配包">下载装配包</button>
+    </div>
+  </template>
+
+  <!-- ========== Dialog ========== -->
+  <template id="dlg-register">
+    <div class="form">
+      <div class="form-row">
+        <label class="label" for="regName">装配包标识</label>
+        <select class="select" id="regName">
+          <option>dsh-desktop-enterprise</option>
+          <option>dsh-desktop-enterprise-lite</option>
+        </select>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="label" for="regVersion">装配包版本</label>
+          <input class="input mono" id="regVersion" placeholder="1.0.2" />
+        </div>
+        <div class="form-row">
+          <label class="label" for="regDesktop">适配桌面版本</label>
+          <input class="input mono" id="regDesktop" placeholder="3.9.0" />
+          <span class="hint">必须 ≥ 待发布桌面版本</span>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="label" for="regFile">产物文件</label>
+        <input class="input" id="regFile" type="file" />
+      </div>
+      <div class="form-row">
+        <label class="label" for="regNote">登记说明</label>
+        <textarea class="textarea" id="regNote" placeholder="例如：为 3.9.0 增加财务插件，裁剪调试面板"></textarea>
+      </div>
+    </div>
+    <div data-dialog-foot>
+      <button class="btn" type="button" data-close>取消</button>
+      <button class="btn btn--primary" type="button" data-close data-toast="装配包已登记，可用于桌面发布">登记</button>
+    </div>
+  </template>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

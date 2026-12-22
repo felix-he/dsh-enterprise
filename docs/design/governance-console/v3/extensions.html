@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>插件与技能 · DSH 企业治理控制台</title>
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body data-page="extensions" data-title="插件与技能">
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="page-title-row">
+              <h1>插件与技能</h1>
+              <span class="badge">内容资产</span>
+            </div>
+            <p class="page-desc">插件扩展客户端能力，技能提供可复用的任务流程。上架前必须通过红线扫描；声明网络访问的插件要逐条列出域名与协议。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" type="button" data-toast="已同步上游清单，2 个新版本待审">
+              <svg class="icon"><use href="#i-refresh"/></svg>同步上游
+            </button>
+            <button class="btn btn--primary" type="button" data-dialog="dlg-import" data-dialog-title="导入插件或技能" data-dialog-desc="导入后进入草稿，仍需要补全许可证与网络声明才能上架。" data-dialog-wide="1">
+              <svg class="icon"><use href="#i-upload"/></svg>导入
+            </button>
+          </div>
+        </div>
+
+        <div class="alert alert--danger" role="alert">
+          <svg class="icon"><use href="#i-alert"/></svg>
+          <div class="alert-body">
+            <p class="alert-title">SQL 执行器 0.9.0 未通过红线扫描</p>
+            <p class="alert-desc">plugin/sql-runner/main.js 动态拼接 SQL（R-07）；plugin/sql-runner/net.js 使用 http 明文外联（R-12）。修复前无法上架。</p>
+          </div>
+          <div class="alert-action">
+            <button class="btn btn--sm" type="button" data-sheet="tpl-ext-sql" data-sheet-wide="1" data-sheet-title="SQL 执行器" data-sheet-sub="dshhub.sql-runner · 0.9.0 · 审核未通过">查看审核结果</button>
+          </div>
+        </div>
+
+        <section class="card" data-filter-scope aria-labelledby="extListTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="extListTitle">插件与技能</h2>
+              <p class="card-sub">插件与技能共用审核流程，但只有插件可以声明网络与文件能力</p>
+            </div>
+            <div class="card-head-right"><span class="badge">共 7 个</span></div>
+          </div>
+
+          <div class="toolbar">
+            <div class="seg" data-chip-group="type" data-value="all" role="group" aria-label="按类型筛选">
+              <button class="seg-btn is-active" type="button" data-chip="all" aria-pressed="true">全部 7</button>
+              <button class="seg-btn" type="button" data-chip="plugin" aria-pressed="false">插件 4</button>
+              <button class="seg-btn" type="button" data-chip="skill" aria-pressed="false">技能 3</button>
+            </div>
+            <div class="row" data-chip-group="status" data-value="all">
+              <button class="chip is-active" type="button" data-chip="all" aria-pressed="true">全部</button>
+              <button class="chip" type="button" data-chip="published" aria-pressed="false">已上架 <span class="chip-count">3</span></button>
+              <button class="chip" type="button" data-chip="draft" aria-pressed="false">草稿 <span class="chip-count">3</span></button>
+              <button class="chip" type="button" data-chip="unpublished" aria-pressed="false">已下架 <span class="chip-count">1</span></button>
+            </div>
+            <div class="toolbar-right">
+              <label class="search-field">
+                <svg class="icon"><use href="#i-search"/></svg>
+                <input class="input" type="search" placeholder="搜索名称或标识" data-filter="q" aria-label="搜索插件与技能" />
+              </label>
+              <span>显示 <b data-filter-count>7</b> / 7</span>
+            </div>
+          </div>
+
+          <div class="bulkbar" data-bulkbar hidden>
+            <span class="strong">已选 <b data-bulk-count>0</b> 项</span>
+            <button class="btn btn--xs" type="button" data-confirm="1" data-confirm-title="批量上架" data-confirm-desc="红线未过的版本会被跳过；其余版本立即出现在终端目录。" data-confirm-ok="上架" data-confirm-toast="已提交上架，未通过红线的项已跳过">批量上架</button>
+            <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="批量下架" data-confirm-desc="下架后新会话无法加载这些扩展，已安装版本保留。" data-confirm-ok="下架" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已下架选中扩展">批量下架</button>
+            <span class="badge" title="后端没有批量接口，当前按单条循环调用；需先补批量接口再开放">接口待补齐</span>
+          </div>
+
+          <div class="table-wrap">
+            <table class="table table--dense">
+              <thead>
+                <tr>
+                  <th class="td-check"><input type="checkbox" data-check-all aria-label="全选" /></th>
+                  <th>名称</th>
+                  <th>类型</th>
+                  <th>版本</th>
+                  <th>来源</th>
+                  <th>许可证</th>
+                  <th>兼容范围</th>
+                  <th>状态</th>
+                  <th>更新时间</th>
+                  <th class="td-actions">操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-row data-search="飞书连接器 dshhub.feishu-connector 插件 1.5.0 原创 MIT" data-f-type="plugin" data-f-status="draft">
+                  <td class="td-check"><input type="checkbox" data-row-check aria-label="选择飞书连接器" /></td>
+                  <td><span class="cell-name">飞书连接器</span><span class="cell-id mono">dshhub.feishu-connector</span></td>
+                  <td><span class="badge">插件</span></td>
+                  <td class="mono">1.5.0</td>
+                  <td>原创</td>
+                  <td class="mono">MIT</td>
+                  <td><span class="badge">3.8.0 – 4.0</span></td>
+                  <td><span class="badge badge--warn">草稿</span></td>
+                  <td class="mono">11-06 15:03</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" data-confirm="1" data-confirm-title="上架飞书连接器 1.5.0" data-confirm-desc="上架后终端目录可见；需要重新打包装配包才会进入桌面安装包。" data-confirm-ok="上架" data-confirm-toast="已上架飞书连接器 1.5.0">上架</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-ext" data-sheet-wide="1" data-sheet-title="飞书连接器" data-sheet-sub="dshhub.feishu-connector · 插件 1.5.0"
+                      data-v-id="dshhub.feishu-connector" data-v-type="插件" data-v-version="1.5.0" data-v-license="MIT" data-v-source="原创" data-v-compat="≥ 3.8.0 – 4.0" data-v-at="2026-11-06 15:03">审核</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="PDF 工具箱 dshhub.pdf-toolkit 插件 2.2.0 上游 v2.1.0 许可证缺失" data-f-type="plugin" data-f-status="draft">
+                  <td class="td-check"><input type="checkbox" data-row-check aria-label="选择 PDF 工具箱" /></td>
+                  <td><span class="cell-name">PDF 工具箱</span><span class="cell-id mono">dshhub.pdf-toolkit</span></td>
+                  <td><span class="badge">插件</span></td>
+                  <td class="mono">2.2.0</td>
+                  <td>上游 · v2.1.0</td>
+                  <td><span class="badge badge--warn">缺失</span></td>
+                  <td><span class="badge">3.8.4 – 4.0</span></td>
+                  <td><span class="badge badge--warn">草稿</span></td>
+                  <td class="mono">11-05 11:26</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" disabled title="许可证缺失，无法上架">上架</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-ext" data-sheet-wide="1" data-sheet-title="PDF 工具箱" data-sheet-sub="dshhub.pdf-toolkit · 插件 2.2.0"
+                      data-v-id="dshhub.pdf-toolkit" data-v-type="插件" data-v-version="2.2.0" data-v-license="未声明" data-v-source="上游 github.com/acme/pdf-toolkit@v2.1.0" data-v-compat="≥ 3.8.4 – 4.0" data-v-at="2026-11-05 11:26">审核</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="SQL 执行器 dshhub.sql-runner 插件 0.9.0 Apache-2.0 红线 未通过" data-f-type="plugin" data-f-status="draft">
+                  <td class="td-check"><input type="checkbox" data-row-check aria-label="选择 SQL 执行器" /></td>
+                  <td><span class="cell-name">SQL 执行器</span><span class="cell-id mono">dshhub.sql-runner</span></td>
+                  <td><span class="badge">插件</span></td>
+                  <td class="mono">0.9.0</td>
+                  <td>原创</td>
+                  <td class="mono">Apache-2.0</td>
+                  <td><span class="badge badge--danger">≥ 3.9.0</span></td>
+                  <td><span class="badge badge--warn">草稿</span><span class="badge badge--danger cell-flag">红线未过</span></td>
+                  <td class="mono">11-06 18:40</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" disabled title="红线扫描未通过">上架</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-ext-sql" data-sheet-wide="1" data-sheet-title="SQL 执行器" data-sheet-sub="dshhub.sql-runner · 插件 0.9.0 · 审核未通过">审核</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="企业微信连接器 dshhub.wecom-connector 插件 1.1.0 上游 MIT 已下架" data-f-type="plugin" data-f-status="unpublished">
+                  <td class="td-check"><input type="checkbox" data-row-check aria-label="选择企业微信连接器" /></td>
+                  <td><span class="cell-name">企业微信连接器</span><span class="cell-id mono">dshhub.wecom-connector</span></td>
+                  <td><span class="badge">插件</span></td>
+                  <td class="mono">1.1.0</td>
+                  <td>上游 · v1.0.4</td>
+                  <td class="mono">MIT</td>
+                  <td><span class="badge">3.6.0 – 4.0</span></td>
+                  <td><span class="badge badge--danger">已下架</span></td>
+                  <td class="mono">10-16 09:14</td>
+                  <td class="td-actions">
+                    <button class="btn btn--xs" type="button" data-confirm="1" data-confirm-title="重新上架企业微信连接器" data-confirm-desc="重新上架会恢复对 1.1.0 的目录可见性。" data-confirm-ok="上架" data-confirm-toast="已重新上架企业微信连接器">上架</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-ext" data-sheet-wide="1" data-sheet-title="企业微信连接器" data-sheet-sub="dshhub.wecom-connector · 插件 1.1.0 · 已下架"
+                      data-v-id="dshhub.wecom-connector" data-v-type="插件" data-v-version="1.1.0" data-v-license="MIT" data-v-source="上游 github.com/wecom/connector@v1.0.4" data-v-compat="≥ 3.6.0 – 4.0" data-v-at="2026-10-16 09:14">查看</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="会议纪要 dshhub.meeting-notes 技能 1.0.3 原创" data-f-type="skill" data-f-status="published">
+                  <td class="td-check"><input type="checkbox" data-row-check aria-label="选择会议纪要" /></td>
+                  <td><span class="cell-name">会议纪要</span><span class="cell-id mono">dshhub.meeting-notes</span></td>
+                  <td><span class="badge">技能</span></td>
+                  <td class="mono">1.0.3</td>
+                  <td>原创</td>
+                  <td class="mono">MIT</td>
+                  <td><span class="badge">3.6.0 – 4.0</span></td>
+                  <td><span class="badge badge--ok">已上架</span></td>
+                  <td class="mono">10-30 16:22</td>
+                  <td class="td-actions">
+                    <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-ext" data-sheet-wide="1" data-sheet-title="会议纪要" data-sheet-sub="dshhub.meeting-notes · 技能 1.0.3 · 已上架"
+                      data-v-id="dshhub.meeting-notes" data-v-type="技能" data-v-version="1.0.3" data-v-license="MIT" data-v-source="原创" data-v-compat="≥ 3.6.0 – 4.0" data-v-at="2026-10-30 16:22">查看</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="下架会议纪要 1.0.3" data-confirm-desc="下架后新会话无法加载该技能。" data-confirm-ok="下架" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已下架会议纪要 1.0.3">下架</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="专业翻译 dshhub.translate 技能 2.1.0 原创 兼容范围未声明" data-f-type="skill" data-f-status="published">
+                  <td class="td-check"><input type="checkbox" data-row-check aria-label="选择专业翻译" /></td>
+                  <td><span class="cell-name">专业翻译</span><span class="cell-id mono">dshhub.translate</span></td>
+                  <td><span class="badge">技能</span></td>
+                  <td class="mono">2.1.0</td>
+                  <td>原创</td>
+                  <td class="mono">MIT</td>
+                  <td><span class="badge badge--warn">未声明</span></td>
+                  <td><span class="badge badge--ok">已上架</span></td>
+                  <td class="mono">10-28 13:05</td>
+                  <td class="td-actions">
+                    <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-ext" data-sheet-wide="1" data-sheet-title="专业翻译" data-sheet-sub="dshhub.translate · 技能 2.1.0 · 已上架"
+                      data-v-id="dshhub.translate" data-v-type="技能" data-v-version="2.1.0" data-v-license="MIT" data-v-source="原创" data-v-compat="未声明（按客户端版本全量开放）" data-v-at="2026-10-28 13:05">查看</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="下架专业翻译 2.1.0" data-confirm-desc="下架后新会话无法加载该技能。" data-confirm-ok="下架" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已下架专业翻译 2.1.0">下架</button>
+                  </td>
+                </tr>
+                <tr data-row data-search="幻灯片生成 dshhub.slides 技能 0.4.0 原创" data-f-type="skill" data-f-status="published">
+                  <td class="td-check"><input type="checkbox" data-row-check aria-label="选择幻灯片生成" /></td>
+                  <td><span class="cell-name">幻灯片生成</span><span class="cell-id mono">dshhub.slides</span></td>
+                  <td><span class="badge">技能</span></td>
+                  <td class="mono">0.4.0</td>
+                  <td>原创</td>
+                  <td class="mono">MIT</td>
+                  <td><span class="badge">3.8.0 – 4.0</span></td>
+                  <td><span class="badge badge--ok">已上架</span></td>
+                  <td class="mono">11-02 10:48</td>
+                  <td class="td-actions">
+                    <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-ext" data-sheet-wide="1" data-sheet-title="幻灯片生成" data-sheet-sub="dshhub.slides · 技能 0.4.0 · 已上架"
+                      data-v-id="dshhub.slides" data-v-type="技能" data-v-version="0.4.0" data-v-license="MIT" data-v-source="原创" data-v-compat="≥ 3.8.0 – 4.0" data-v-at="2026-11-02 10:48">查看</button>
+                    <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="下架幻灯片生成 0.4.0" data-confirm-desc="下架后新会话无法加载该技能。" data-confirm-ok="下架" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已下架幻灯片生成 0.4.0">下架</button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="empty" data-empty hidden>
+            <svg class="icon"><use href="#i-blocks"/></svg>
+            <strong>没有匹配的扩展</strong>
+            <p>调整类型、状态或搜索关键词。</p>
+          </div>
+          <div class="card-foot">
+            <span>7 个扩展：3 个已上架、3 个草稿、1 个已下架；1 个红线未过</span>
+            <span>按更新时间倒序</span>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== Sheet ========== -->
+  <template id="tpl-ext">
+    <div>
+      <dl class="kv">
+        <dt>扩展 ID</dt><dd class="mono">{{id}}</dd>
+        <dt>类型</dt><dd>{{type}}</dd>
+        <dt>版本</dt><dd class="mono">{{version}}</dd>
+        <dt>来源</dt><dd>{{source}}</dd>
+        <dt>许可证</dt><dd>{{license}}</dd>
+        <dt>兼容范围</dt><dd class="mono">{{compat}}</dd>
+        <dt>最近更新</dt><dd class="mono">{{at}}</dd>
+      </dl>
+    </div>
+    <div class="tabs" style="margin:0 -16px; padding:0 16px">
+      <button class="tab is-active" type="button" data-tab="review" data-tab-group="ext">审核</button>
+      <button class="tab" type="button" data-tab="versions" data-tab-group="ext">版本链</button>
+      <button class="tab" type="button" data-tab="caps" data-tab-group="ext">能力与网络</button>
+    </div>
+    <div data-tab-panel="review" data-tab-panel-group="ext">
+      <div class="steps">
+        <div class="step step--done"><span class="step-dot"><svg class="icon"><use href="#i-check"/></svg></span><div class="step-body"><p class="step-title">清单与签名</p><p class="step-meta">清单文件与安装包摘要一致</p></div></div>
+        <div class="step step--done"><span class="step-dot"><svg class="icon"><use href="#i-check"/></svg></span><div class="step-body"><p class="step-title">红线扫描</p><p class="step-meta">0 项违规</p></div></div>
+        <div class="step step--done"><span class="step-dot"><svg class="icon"><use href="#i-check"/></svg></span><div class="step-body"><p class="step-title">许可证</p><p class="step-meta">{{license}}</p></div></div>
+      </div>
+    </div>
+    <div data-tab-panel="versions" data-tab-panel-group="ext" hidden>
+      <div class="timeline">
+        <div class="tl-item"><span class="tl-dot tl-dot--warn"></span><p class="tl-title mono">{{version}} · 当前版本</p><p class="tl-meta">{{at}}</p></div>
+        <div class="tl-item"><span class="tl-dot"></span><p class="tl-title">上一版本</p><p class="tl-meta">保留用于回退</p></div>
+      </div>
+    </div>
+    <div data-tab-panel="caps" data-tab-panel-group="ext" hidden>
+      <div class="row" style="gap:6px; margin-bottom:10px">
+        <span class="badge">fs.read</span>
+        <span class="badge">network.http</span>
+      </div>
+      <p class="section-label">网络白名单</p>
+      <div class="file-list" style="margin-top:8px">
+        <div class="file-row"><svg class="icon"><use href="#i-external"/></svg>open.feishu.cn<span class="file-size mono">https</span></div>
+        <div class="file-row"><svg class="icon"><use href="#i-external"/></svg>open.larksuite.com<span class="file-size mono">https</span></div>
+      </div>
+      <p class="hint" style="margin-top:8px">只允许清单内域名；http 协议需要额外审批。</p>
+    </div>
+    <div data-sheet-foot>
+      <button class="btn" type="button" data-close>关闭</button>
+      <button class="btn btn--primary" type="button" data-close data-toast="已提交上架审核">上架</button>
+    </div>
+  </template>
+
+  <template id="tpl-ext-sql">
+    <div>
+      <dl class="kv">
+        <dt>扩展 ID</dt><dd class="mono">dshhub.sql-runner</dd>
+        <dt>类型</dt><dd>插件</dd>
+        <dt>版本</dt><dd class="mono">0.9.0</dd>
+        <dt>来源</dt><dd>原创</dd>
+        <dt>许可证</dt><dd>Apache-2.0</dd>
+        <dt>兼容范围</dt><dd class="mono">≥ 3.9.0 &lt; 4.0</dd>
+        <dt>最近更新</dt><dd class="mono">2026-11-06 18:40</dd>
+      </dl>
+    </div>
+    <div class="alert alert--danger">
+      <svg class="icon"><use href="#i-alert"/></svg>
+      <div class="alert-body">
+        <p class="alert-title">红线扫描未通过（2 项）</p>
+        <p class="alert-desc">以下问题阻止上架，修复后需要重新提交扫描。</p>
+      </div>
+    </div>
+    <div class="check-list">
+      <div class="check-row" style="cursor:default">
+        <span class="badge badge--danger">R-07</span>
+        <div class="check-main"><p class="check-name mono">plugin/sql-runner/main.js:42</p><p class="check-meta">动态拼接 SQL 字符串，存在注入风险</p></div>
+      </div>
+      <div class="check-row" style="cursor:default">
+        <span class="badge badge--danger">R-12</span>
+        <div class="check-main"><p class="check-name mono">plugin/sql-runner/net.js:17</p><p class="check-meta">http 明文外联 http://dw.internal:8080</p></div>
+      </div>
+    </div>
+    <div>
+      <p class="section-label">网络白名单</p>
+      <div class="file-list" style="margin-top:8px">
+        <div class="file-row"><svg class="icon"><use href="#i-alert"/></svg>dw.internal:8080<span class="file-size mono">http · 未批准</span></div>
+      </div>
+    </div>
+    <div data-sheet-foot>
+      <button class="btn" type="button" data-close>关闭</button>
+      <button class="btn btn--primary" type="button" data-close data-toast="已通知作者修复红线问题">通知作者</button>
+    </div>
+  </template>
+
+  <!-- ========== Dialog ========== -->
+  <template id="dlg-import">
+    <div class="form">
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="label" for="imType">类型</label>
+          <select class="select" id="imType">
+            <option>插件</option>
+            <option>技能</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label class="label" for="imId">扩展 ID</label>
+          <input class="input mono" id="imId" placeholder="dshhub.example" />
+        </div>
+      </div>
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="label" for="imVersion">版本</label>
+          <input class="input mono" id="imVersion" placeholder="1.0.0" />
+        </div>
+        <div class="form-row">
+          <label class="label" for="imLicense">许可证</label>
+          <select class="select" id="imLicense">
+            <option>MIT</option>
+            <option>Apache-2.0</option>
+            <option>未声明</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="label" for="imSource">来源</label>
+        <input class="input mono" id="imSource" placeholder="原创，或上游仓库与 tag" />
+      </div>
+      <div class="form-row">
+        <label class="label" for="imFile">扩展包</label>
+        <input class="input" id="imFile" type="file" />
+        <span class="hint">导入后进入草稿，红线扫描与网络声明完成前不可上架。</span>
+      </div>
+    </div>
+    <div data-dialog-foot>
+      <button class="btn" type="button" data-close>取消</button>
+      <button class="btn btn--primary" type="button" data-close data-toast="已导入为草稿，等待红线扫描">导入</button>
+    </div>
+  </template>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

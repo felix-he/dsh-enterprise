@@ -1,0 +1,16 @@
+{
+  "name": "@local/kb-tools",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "lib/index.js",
+  "description": "Enterprise KB tools: kb_list_vaults / kb_search / kb_read / kb_submit for sessions.",
+  "dsh": {
+    "mount": "preset"
+  },
+  "exports": {
+    ".": "./lib/index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  }
+}

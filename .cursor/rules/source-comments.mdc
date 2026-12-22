@@ -1,0 +1,25 @@
+---
+description: JS/TS 源文件头使用块注释，只保留当前契约
+globs: "**/*.{js,mjs,cjs,ts,tsx}"
+alwaysApply: false
+---
+
+# 源文件注释
+
+新建或改写的 JS/TS 源文件，文件头使用 `/** */`，放在文件最顶部。Node CLI 的 `#!/usr/bin/env node` 占第一行，块注释紧随其后。禁止用 `//` 做文件头。
+
+文件头只写这三项，不堆砌：
+
+```js
+/**
+ * @file 这个文件做什么
+ * @desc 当前行为契约与不可显然的约束
+ * @author 实际作者
+ */
+```
+
+`@desc` 与 `@description` 二选一。不写 `@date` 和其他日期戳。`@author` 填实际作者，不留空、不写占位名。
+
+TS 的函数注释不重复签名里已有的类型。
+
+不改、不补文件头：构建产物（`**/dist/**`、`**/lib/client.js`）、`packages/server/data/**`，以及 vendored 字节守卫（`extension-market/lib/extension-pack.js`，以及 extension-market、enterprise-publish、kb-tools 的 `lib/define-tool.js`）。

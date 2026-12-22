@@ -1,0 +1,12 @@
+{
+  "name": "@dsh-enterprise/enterprise-plugins",
+  "version": "0.1.0",
+  "private": true,
+  "description": "有 scripts/build.mjs 的插件先构建，装配仍是整目录拷贝。",
+  "scripts": {
+    "test": "vitest run enterprise-publish extension-market market-panel kb-panel kb-tools enterprise-account"
+  },
+  "devDependencies": {
+    "vitest": "^5.0.5"
+  }
+}

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>总览 · DSH 企业治理控制台</title>
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="i-layout" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+    <symbol id="i-monitor" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></symbol>
+    <symbol id="i-package" viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></symbol>
+    <symbol id="i-bot" viewBox="0 0 24 24"><path d="M12 8V4H8"/><rect width="16" height="12" x="4" y="8" rx="2"/><path d="M2 14h2"/><path d="M20 14h2"/><path d="M15 13v2"/><path d="M9 13v2"/></symbol>
+    <symbol id="i-blocks" viewBox="0 0 24 24"><rect width="7" height="7" x="14" y="3" rx="1"/><path d="M10 21V8a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v12a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-5a1 1 0 0 0-1-1H3"/></symbol>
+    <symbol id="i-database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5V19A9 3 0 0 0 21 19V5"/><path d="M3 12A9 3 0 0 0 21 12"/></symbol>
+    <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+    <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-chevron-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+    <symbol id="i-arrow-right" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+  </svg>
+
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-mark">DSH</div>
+        <div class="brand-text">
+          <span class="brand-name">企业治理控制台</span>
+          <span class="brand-sub">Governance Console</span>
+        </div>
+      </div>
+
+      <div class="env">
+        <span class="dot dot--ok"></span>
+        <span class="env-name">生产环境</span>
+        <span class="env-host mono">dsh.internal:8443</span>
+      </div>
+
+      <nav class="nav" aria-label="主导航">
+        <div class="nav-group">
+          <div class="nav-label">判断</div>
+          <a class="nav-item is-active" href="index.html" aria-current="page">
+            <svg class="icon"><use href="#i-layout"/></svg><span>总览</span>
+            <span class="nav-count nav-count--danger" title="1 个发布阻断" aria-label="1 个发布阻断">1</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">发布</div>
+          <a class="nav-item" href="desktop.html">
+            <svg class="icon"><use href="#i-monitor"/></svg><span>桌面安装包</span>
+            <span class="nav-count nav-count--danger" title="1 个版本待发布但被适配锚阻断" aria-label="1 个版本待发布但被适配锚阻断">1</span>
+          </a>
+          <a class="nav-item" href="artifacts.html">
+            <svg class="icon"><use href="#i-package"/></svg><span>装配包</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">内容</div>
+          <a class="nav-item" href="presets.html">
+            <svg class="icon"><use href="#i-bot"/></svg><span>专家</span>
+            <span class="nav-count nav-count--warn" aria-label="4 条待发布">4</span>
+          </a>
+          <a class="nav-item" href="extensions.html">
+            <svg class="icon"><use href="#i-blocks"/></svg><span>插件与技能</span>
+            <span class="nav-count nav-count--warn" aria-label="3 条待发布">3</span>
+          </a>
+          <a class="nav-item" href="kb.html">
+            <svg class="icon"><use href="#i-database"/></svg><span>知识库</span>
+            <span class="nav-count nav-count--warn" aria-label="2 项待处理">2</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">访问</div>
+          <a class="nav-item" href="accounts.html">
+            <svg class="icon"><use href="#i-users"/></svg><span>账号与权限</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-label">审计</div>
+          <a class="nav-item" href="telemetry.html">
+            <svg class="icon"><use href="#i-activity"/></svg><span>遥测事件</span>
+          </a>
+          <a class="nav-item" href="kb-audit.html">
+            <svg class="icon"><use href="#i-shield"/></svg><span>知识库访问</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-foot">
+        <a class="auth-entry" href="login.html" aria-label="登录页预览（原型），打开登录页">
+          <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+          <span>登录页预览</span>
+          <span class="auth-entry-tag">原型</span>
+        </a>
+        <a class="user" href="accounts.html" aria-label="当前账号 何斐，管理员，打开账号与权限">
+          <div class="avatar">何</div>
+          <div class="user-meta">
+            <strong>何斐</strong>
+            <span>felix-he · 管理员</span>
+          </div>
+          <svg class="icon user-chevron"><use href="#i-chevron-down"/></svg>
+        </a>
+      </div>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="crumbs">
+          <span>治理</span><span class="muted">/</span><b>总览</b>
+        </div>
+        <button class="search-trigger" type="button" aria-label="搜索页面或对象">
+          <svg class="icon"><use href="#i-search"/></svg>
+          <span>搜索页面或对象</span>
+          <kbd>Ctrl K</kbd>
+        </button>
+        <div class="topbar-right">
+          <span class="status"><span class="dot dot--ok"></span>官方源可达</span>
+          <span class="status"><span class="dot dot--warn"></span>1 项阻断</span>
+          <span class="vr"></span>
+          <button class="icon-btn" id="themeToggle" type="button" aria-label="切换到深色">
+            <svg class="icon" id="themeIcon"><use href="#i-moon"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="page-title-row">
+              <h1>总览</h1>
+              <span class="badge">生产环境</span>
+            </div>
+            <p class="page-desc">这一页回答两件事：有没有被阻断的发布，以及下一步该处理哪里。数字来自当前列表数据，不含操作审计。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" type="button" data-toast="已刷新治理状态">
+              <svg class="icon"><use href="#i-refresh"/></svg>刷新
+            </button>
+            <a class="btn btn--primary" href="desktop.html">
+              发版主路径<svg class="icon"><use href="#i-arrow-right"/></svg>
+            </a>
+          </div>
+        </div>
+
+        <section class="metrics" aria-label="关键指标">
+          <div class="card metric">
+            <div class="metric-label"><span class="dot dot--warn"></span>待发布内容</div>
+            <div class="metric-value">7<small>条</small></div>
+            <div class="metric-hint">专家 4 · 插件 3</div>
+          </div>
+          <div class="card metric metric--danger">
+            <div class="metric-label"><span class="dot dot--danger"></span>发布阻断</div>
+            <div class="metric-value">1<small>项</small></div>
+            <div class="metric-hint">桌面 3.9.0 适配锚未跟上</div>
+          </div>
+          <div class="card metric">
+            <div class="metric-label"><span class="dot"></span>官方新版</div>
+            <div class="metric-value">3.9.1</div>
+            <div class="metric-hint">已纳入下载中 · 当前下发 3.8.4</div>
+          </div>
+          <div class="card metric">
+            <div class="metric-label"><span class="dot dot--warn"></span>凭据将过期</div>
+            <div class="metric-value">1<small>条</small></div>
+            <div class="metric-hint">kct_7c02… 于 11-12 到期</div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="chainTitle">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title" id="chainTitle">发布链</h2>
+              <p class="card-sub">内容 → 装配包 → 桌面 → 终端；任一环不满足，下一环的发布即被拦截</p>
+            </div>
+            <div class="card-head-right">
+              <span class="badge badge--danger">1 处阻断</span>
+            </div>
+          </div>
+          <div class="chain-body">
+            <div class="chain-node">
+              <div class="chain-node-top"><span class="dot dot--warn"></span>内容</div>
+              <div class="chain-node-value">7 条待发</div>
+              <div class="chain-node-meta">专家 4 · 插件 3</div>
+            </div>
+            <div class="chain-arrow"><svg class="icon"><use href="#i-chevron-right"/></svg></div>
+            <div class="chain-node">
+              <div class="chain-node-top"><span class="dot dot--ok"></span>装配包</div>
+              <div class="chain-node-value">1.0.1</div>
+              <div class="chain-node-meta">锚定桌面 3.8.4</div>
+            </div>
+            <div class="chain-arrow"><svg class="icon"><use href="#i-chevron-right"/></svg></div>
+            <div class="chain-node">
+              <div class="chain-node-top"><span class="dot dot--ok"></span>桌面 当前下发</div>
+              <div class="chain-node-value">3.8.4</div>
+              <div class="chain-node-meta">官方最新 3.9.1</div>
+            </div>
+            <div class="chain-arrow"><svg class="icon"><use href="#i-chevron-right"/></svg></div>
+            <div class="chain-node">
+              <div class="chain-node-top"><span class="dot"></span>终端覆盖</div>
+              <div class="chain-node-value">82%</div>
+              <div class="chain-node-meta">1,284 台在线 · 3.8.4 为主</div>
+            </div>
+          </div>
+        </section>
+
+        <div class="grid-main">
+          <div class="stack">
+            <section class="card" aria-labelledby="todoTitle">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="todoTitle">阻断与待办</h2>
+                  <p class="card-sub">按影响面排序：阻断发布在前，其次是会让客户端失效的问题</p>
+                </div>
+                <div class="card-head-right"><span class="badge">3 项</span></div>
+              </div>
+              <div class="list-item">
+                <span class="list-dot dot--danger"></span>
+                <div class="list-body">
+                  <p class="list-title">桌面 3.9.0 待发布被版本适配拦截</p>
+                  <p class="list-desc">最新装配包仅适配到 3.8.4，低于待发布版本 3.9.0。服务端会以「适配锚落后」拒绝发布。</p>
+                  <p class="list-meta mono">装配包 dsh-desktop-enterprise@1.0.1 · 锚定 3.8.4</p>
+                </div>
+                <div class="list-action">
+                  <button class="btn btn--primary btn--sm" type="button">一键登记适配装配包</button>
+                </div>
+              </div>
+              <div class="list-item">
+                <span class="list-dot dot--warn"></span>
+                <div class="list-body">
+                  <p class="list-title">官方 3.9.1 正在下载并封装</p>
+                  <p class="list-desc">当前下发 3.8.4；3.9.1 于 06:30 发布、09:26 纳入，完成后仍需适配装配包才能发布。</p>
+                  <p class="list-meta mono">SHA-512 d4a1e07c…2936 · 206 MB</p>
+                </div>
+                <div class="list-action">
+                  <a class="btn btn--sm" href="desktop.html#officialEntry">查看纳入进度</a>
+                </div>
+              </div>
+              <div class="list-item">
+                <span class="list-dot dot--warn"></span>
+                <div class="list-body">
+                  <p class="list-title">3.7.6 官方包下载失败</p>
+                  <p class="list-desc">官方下载源返回 502，重试 3 次后放弃；不影响当前下发版本。</p>
+                  <p class="list-meta mono">2026-09-12 06:52 最后失败</p>
+                </div>
+                <div class="list-action">
+                  <button class="btn btn--sm" type="button">重新纳入</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="queueTitle">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="queueTitle">待发布队列</h2>
+                  <p class="card-sub">按提交时间倒序；审核发布只支持单条</p>
+                </div>
+                <div class="card-head-right"><span class="badge">7 项</span></div>
+              </div>
+              <div class="table-wrap">
+                <table class="table">
+                  <thead>
+                    <tr>
+                      <th>类型</th>
+                      <th>对象</th>
+                      <th>版本</th>
+                      <th>提交者</th>
+                      <th>提交时间</th>
+                      <th class="td-actions">操作</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="badge">插件</span></td>
+                      <td><span class="cell-name">SQL 执行器</span><span class="badge badge--danger cell-flag">红线未过</span><span class="cell-id mono">dshhub.sql-runner</span></td>
+                      <td class="mono">0.9.0</td>
+                      <td>孙悦</td>
+                      <td class="mono">11-07 09:14</td>
+                      <td class="td-actions"><button class="btn btn--ghost btn--xs" type="button">审核</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge">专家</span></td>
+                      <td><span class="cell-name">财务分析助手</span><span class="cell-id mono">preset.finance-analysis</span></td>
+                      <td class="mono">2.5.0</td>
+                      <td>何斐</td>
+                      <td class="mono">11-06 17:42</td>
+                      <td class="td-actions"><button class="btn btn--ghost btn--xs" type="button">审核</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge">插件</span></td>
+                      <td><span class="cell-name">飞书连接器</span><span class="cell-id mono">dshhub.feishu-connector</span></td>
+                      <td class="mono">1.5.0</td>
+                      <td>何斐</td>
+                      <td class="mono">11-06 15:03</td>
+                      <td class="td-actions"><button class="btn btn--ghost btn--xs" type="button">审核</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge">专家</span></td>
+                      <td><span class="cell-name">市场调研</span><span class="cell-id mono">preset.market-research</span></td>
+                      <td class="mono">3.0.1</td>
+                      <td>孙悦</td>
+                      <td class="mono">11-06 10:12</td>
+                      <td class="td-actions"><button class="btn btn--ghost btn--xs" type="button">审核</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge">插件</span></td>
+                      <td><span class="cell-name">PDF 工具箱</span><span class="cell-id mono">dshhub.pdf-toolkit</span></td>
+                      <td class="mono">2.2.0</td>
+                      <td>陈昊</td>
+                      <td class="mono">11-05 18:22</td>
+                      <td class="td-actions"><button class="btn btn--ghost btn--xs" type="button">审核</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge">专家</span></td>
+                      <td><span class="cell-name">合同审阅</span><span class="cell-id mono">preset.contract-review</span></td>
+                      <td class="mono">1.9.0</td>
+                      <td>陈昊</td>
+                      <td class="mono">11-05 14:08</td>
+                      <td class="td-actions"><button class="btn btn--ghost btn--xs" type="button">审核</button></td>
+                    </tr>
+                    <tr>
+                      <td><span class="badge">专家</span></td>
+                      <td><span class="cell-name">销售话术</span><span class="cell-id mono">preset.sales-assist</span></td>
+                      <td class="mono">0.9.0</td>
+                      <td>张伟</td>
+                      <td class="mono">11-04 13:27</td>
+                      <td class="td-actions"><button class="btn btn--ghost btn--xs" type="button">审核</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="card-foot">
+                <span>共 7 个版本等待审核发布</span>
+                <span>按提交时间倒序</span>
+              </div>
+            </section>
+          </div>
+
+          <div class="stack">
+            <section class="card" aria-labelledby="kbTitle">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="kbTitle">知识库与凭据</h2>
+                  <p class="card-sub">授权与装载状态</p>
+                </div>
+              </div>
+              <div class="list-item">
+                <span class="list-dot dot--warn"></span>
+                <div class="list-body">
+                  <p class="list-title">legal-kb 已注册未装载</p>
+                  <p class="list-desc">索引时间为空，客户端检索不到任何文档</p>
+                  <p class="list-meta mono">创建于 2026-11-06 16:48</p>
+                </div>
+                <div class="list-action"><button class="btn btn--sm" type="button">去装载</button></div>
+              </div>
+              <div class="list-item">
+                <span class="list-dot dot--warn"></span>
+                <div class="list-body">
+                  <p class="list-title">凭据 kct_7c02… 5 天后过期</p>
+                  <p class="list-desc">张伟 · product-kb，到期后客户端将收到 401</p>
+                  <p class="list-meta mono">到期 2026-11-12 09:41</p>
+                </div>
+                <div class="list-action"><button class="btn btn--sm" type="button">去查看</button></div>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="teleTitle">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="teleTitle">遥测</h2>
+                  <p class="card-sub">最近 200 条内的警告与错误</p>
+                </div>
+              </div>
+              <div class="tele-stats">
+                <div class="tele-stat">
+                  <div class="tele-value">12</div>
+                  <div class="tele-label">最近上报</div>
+                </div>
+                <div class="tele-stat">
+                  <div class="tele-value tele-value--warn">4</div>
+                  <div class="tele-label">警告 / 错误</div>
+                </div>
+                <div class="tele-stat">
+                  <div class="tele-value">5</div>
+                  <div class="tele-label">涉及设备</div>
+                </div>
+              </div>
+              <div class="tele-row">
+                <span class="dot dot--danger"></span>
+                <span class="tele-event mono">error.network</span>
+                <span class="tele-time mono">09:29:44</span>
+                <span class="tele-ver mono">3.8.2</span>
+              </div>
+              <div class="tele-row">
+                <span class="dot dot--danger"></span>
+                <span class="tele-event mono">error.network</span>
+                <span class="tele-time mono">09:26:31</span>
+                <span class="tele-ver mono">3.8.0</span>
+              </div>
+              <div class="tele-row">
+                <span class="dot dot--warn"></span>
+                <span class="tele-event mono">preset.load_slow</span>
+                <span class="tele-time mono">09:12:41</span>
+                <span class="tele-ver mono">3.8.2</span>
+              </div>
+            </section>
+
+            <section class="card" aria-labelledby="feedTitle">
+              <div class="card-head">
+                <div>
+                  <h2 class="card-title" id="feedTitle">最近变更</h2>
+                  <p class="card-sub">按实体更新时间推导，不含操作审计</p>
+                </div>
+              </div>
+              <div class="feed-item">
+                <span class="feed-dot dot--ok"></span>
+                <div>
+                  <p class="feed-text">专家 <span class="mono">finance-analysis@2.4.0</span> 更新</p>
+                  <p class="feed-time mono">11-03 11:20</p>
+                </div>
+              </div>
+              <div class="feed-item">
+                <span class="feed-dot dot--ok"></span>
+                <div>
+                  <p class="feed-text">桌面 <span class="mono">3.8.4</span> 成为当前下发版本</p>
+                  <p class="feed-time mono">10-28 09:02</p>
+                </div>
+              </div>
+              <div class="feed-item">
+                <span class="feed-dot dot--ok"></span>
+                <div>
+                  <p class="feed-text">插件 <span class="mono">pdf-toolkit@2.1.0</span> 上架</p>
+                  <p class="feed-time mono">10-20 09:12</p>
+                </div>
+              </div>
+              <div class="feed-item">
+                <span class="feed-dot dot--danger"></span>
+                <div>
+                  <p class="feed-text">装配包 <span class="mono">0.9.3</span> 被撤回（授权指针已剔除）</p>
+                  <p class="feed-time mono">10-18 18:02</p>
+                </div>
+              </div>
+              <div class="feed-item">
+                <span class="feed-dot dot--warn"></span>
+                <div>
+                  <p class="feed-text">插件 <span class="mono">wecom-connector@1.1.0</span> 下架</p>
+                  <p class="feed-time mono">10-11 11:30</p>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

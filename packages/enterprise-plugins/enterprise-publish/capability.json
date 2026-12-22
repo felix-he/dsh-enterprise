@@ -1,0 +1,29 @@
+{
+  "tools": [
+    {
+      "name": "preset_submit",
+      "description": "把本机开发完成的专家（preset）提交到企业控制面，登记为待审核的 draft 版本（发布由管理员在治理端操作）。读取路径固定为 $DSH_HOME/preset-bundles/<presetId>/（官方开发面产出目录）。提交事务在工具内原子完成：契约校验 → 打包（排除 .tmp/、__pycache__/、*.pyc；技能目录路径改写为物化形态）→ 上传（凭据 ENTERPRISE_SUBMIT 由壳注入，无需用户提供）。非管理员提交须携带 parentVersionId（个人副本改进的源版本谱系，可从治理端或管理员获取）。",
+      "pluginId": "publish-tools",
+      "parameters": [
+        {
+          "name": "presetId",
+          "type": "string",
+          "required": true,
+          "description": "专家业务标识（preset-bundles/ 下的目录名）"
+        },
+        {
+          "name": "version",
+          "type": "string",
+          "required": true,
+          "description": "本次提交的版本号（语义化版本，如 1.1.0；同版本号内容不同会被 409 拒绝）"
+        },
+        {
+          "name": "parentVersionId",
+          "type": "string",
+          "required": false,
+          "description": "谱系（非管理员必填）：同一专家已发布版本的 uuid，声明本次提交源自哪个版本的副本"
+        }
+      ]
+    }
+  ]
+}

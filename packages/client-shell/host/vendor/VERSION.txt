@@ -1,0 +1,20 @@
+vendored 程序集：Microsoft.Web.WebView2 1.0.4314.35（NuGet 最新稳定版，2026-11 查询）
+
+来源：
+- 版本查询 https://api.nuget.org/v3-flatcontainer/microsoft.web.webview2/index.json
+- 包下载 https://www.nuget.org/api/v2/package/Microsoft.Web.WebView2/1.0.4314.35（nupkg = zip）
+
+依赖结论（vendored 完整性）：
+- nuspec 依赖组仅 native0.0 / UAP10.0，net462 组无任何 NuGet 依赖
+- 程序集引用表复核（MetadataReader）：Core.dll 仅引用 mscorlib/System/System.Core/System.Drawing，
+  WinForms.dll 仅引用 mscorlib/Core/System/System.Drawing/System.Windows.Forms —— 全部为
+  .NET Framework 自带程序集，无 System.Text.Json 链，无需 bindingRedirect
+
+文件清单（来源路径 → vendor 位置）：
+- lib/net462/Microsoft.Web.WebView2.Core.dll          → Microsoft.Web.WebView2.Core.dll
+- lib/net462/Microsoft.Web.WebView2.WinForms.dll      → Microsoft.Web.WebView2.WinForms.dll
+- runtimes/win-x64/native/WebView2Loader.dll          → WebView2Loader.dll（x64；host.exe 为
+  anycpu，64 位系统上 x64 进程加载应用目录此份）
+- runtimes/win-x86/native/WebView2Loader.dll          → win-x86/WebView2Loader.dll（留档，
+  供未来 x86 场景取用）
+- LICENSE.txt / NOTICE.txt                             → 原样随附（MIT 许可合规）

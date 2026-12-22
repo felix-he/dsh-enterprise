@@ -1,0 +1,10 @@
+{
+  "meta": {
+    "title": "企业账号身份",
+    "description": "在设置启动器展示企业账号身份：字标头像、显示名与用户名，菜单仅保留「设置」。"
+  },
+  "panel": {
+    "settings": "设置",
+    "defaultDisplayName": "企业账号"
+  }
+}

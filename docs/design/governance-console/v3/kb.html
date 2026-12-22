@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="color-scheme" content="light dark" />
+  <title>知识库 · DSH 企业治理控制台</title>
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body data-page="kb" data-title="知识库">
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <div class="main">
+      <header class="topbar" id="topbar"></header>
+
+      <main class="content">
+        <div class="page-head">
+          <div>
+            <div class="page-title-row">
+              <h1>知识库</h1>
+              <span class="badge">资源授权</span>
+            </div>
+            <p class="page-desc">知识库是客户端检索的语料边界：每个库独立索引，按账号逐个授权；访问凭据决定客户端能拉取哪些库。</p>
+          </div>
+          <div class="page-actions">
+            <button class="btn" type="button" data-dialog="dlg-upload-doc" data-dialog-title="上传文档" data-dialog-desc="上传后进入索引队列；索引完成前检索不会命中新文档。">
+              <svg class="icon"><use href="#i-upload"/></svg>上传文档
+            </button>
+            <button class="btn btn--primary" type="button" data-dialog="dlg-new-vault" data-dialog-title="新建知识库" data-dialog-desc="新建后为空库，需要上传文档并完成索引才可授权。">
+              <svg class="icon"><use href="#i-plus"/></svg>新建知识库
+            </button>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="tabs">
+            <button class="tab is-active" type="button" data-tab="vaults" data-tab-group="kb">知识库 <span class="chip-count">4</span></button>
+            <button class="tab" type="button" data-tab="creds" data-tab-group="kb">访问凭据 <span class="chip-count">4</span></button>
+          </div>
+
+          <div data-tab-panel="vaults" data-tab-panel-group="kb" data-filter-scope>
+            <div class="toolbar">
+              <div class="row" data-chip-group="state" data-value="all">
+                <button class="chip is-active" type="button" data-chip="all" aria-pressed="true">全部 <span class="chip-count">4</span></button>
+                <button class="chip" type="button" data-chip="indexed" aria-pressed="false">已装载 <span class="chip-count">3</span></button>
+                <button class="chip" type="button" data-chip="empty" aria-pressed="false">未装载 <span class="chip-count">1</span></button>
+              </div>
+              <div class="toolbar-right">
+                <label class="search-field">
+                  <svg class="icon"><use href="#i-search"/></svg>
+                  <input class="input" type="search" placeholder="搜索库名或标识" data-filter="q" aria-label="搜索知识库" />
+                </label>
+                <span>显示 <b data-filter-count>4</b> / 4</span>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>知识库</th>
+                    <th class="td-num">文档</th>
+                    <th class="td-num">资产</th>
+                    <th>索引时间</th>
+                    <th class="td-num">授权</th>
+                    <th>状态</th>
+                    <th class="td-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-row data-search="工作知识库 work-kb 128 342" data-f-state="indexed">
+                    <td><span class="cell-name">工作知识库</span><span class="cell-id mono">work-kb</span></td>
+                    <td class="mono td-num">128</td>
+                    <td class="mono td-num">342</td>
+                    <td class="mono">11-06 22:10</td>
+                    <td class="mono td-num">3 人</td>
+                    <td><span class="badge badge--ok">已装载</span></td>
+                    <td class="td-actions">
+                      <button class="btn btn--xs" type="button" data-sheet="tpl-grant" data-sheet-title="授权 · 工作知识库" data-sheet-sub="work-kb · 保存时全量替换" data-grants="acc_01 acc_03 acc_04">授权</button>
+                      <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-vault" data-sheet-title="工作知识库" data-sheet-sub="work-kb · 已装载"
+                        data-v-id="work-kb" data-v-docs="128" data-v-assets="342" data-v-at="2026-11-06 22:10" data-v-grants="3" data-v-size="1.8 GB">详情</button>
+                    </td>
+                  </tr>
+                  <tr data-row data-search="产品知识库 product-kb 64 120" data-f-state="indexed">
+                    <td><span class="cell-name">产品知识库</span><span class="cell-id mono">product-kb</span></td>
+                    <td class="mono td-num">64</td>
+                    <td class="mono td-num">120</td>
+                    <td class="mono">11-04 10:32</td>
+                    <td class="mono td-num">5 人</td>
+                    <td><span class="badge badge--ok">已装载</span></td>
+                    <td class="td-actions">
+                      <button class="btn btn--xs" type="button" data-sheet="tpl-grant" data-sheet-title="授权 · 产品知识库" data-sheet-sub="product-kb · 保存时全量替换" data-grants="acc_01 acc_02 acc_03 acc_04 acc_06">授权</button>
+                      <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-vault" data-sheet-title="产品知识库" data-sheet-sub="product-kb · 已装载"
+                        data-v-id="product-kb" data-v-docs="64" data-v-assets="120" data-v-at="2026-11-04 10:32" data-v-grants="5" data-v-size="920 MB">详情</button>
+                    </td>
+                  </tr>
+                  <tr data-row data-search="人事政策库 hr-kb 22 8" data-f-state="indexed">
+                    <td><span class="cell-name">人事政策库</span><span class="cell-id mono">hr-kb</span></td>
+                    <td class="mono td-num">22</td>
+                    <td class="mono td-num">8</td>
+                    <td class="mono">10-28 09:05</td>
+                    <td class="mono td-num">2 人</td>
+                    <td><span class="badge badge--ok">已装载</span></td>
+                    <td class="td-actions">
+                      <button class="btn btn--xs" type="button" data-sheet="tpl-grant" data-sheet-title="授权 · 人事政策库" data-sheet-sub="hr-kb · 含薪资目录，授权需谨慎" data-grants="acc_01 acc_04">授权</button>
+                      <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-vault" data-sheet-title="人事政策库" data-sheet-sub="hr-kb · 已装载"
+                        data-v-id="hr-kb" data-v-docs="22" data-v-assets="8" data-v-at="2026-10-28 09:05" data-v-grants="2" data-v-size="64 MB">详情</button>
+                    </td>
+                  </tr>
+                  <tr data-row data-search="法务知识库 legal-kb 0 0 未装载" data-f-state="empty">
+                    <td><span class="cell-name">法务知识库</span><span class="cell-id mono">legal-kb</span></td>
+                    <td class="mono td-num">0</td>
+                    <td class="mono td-num">0</td>
+                    <td class="muted">—</td>
+                    <td class="mono td-num">0 人</td>
+                    <td><span class="badge badge--warn">未装载</span></td>
+                    <td class="td-actions">
+                      <button class="btn btn--xs" type="button" data-confirm="1" data-confirm-title="开始装载法务知识库" data-confirm-desc="装载会初始化索引并校验目录结构，完成后才能授权账号。" data-confirm-ok="开始装载" data-confirm-toast="legal-kb 已进入装载队列">装载</button>
+                      <button class="btn btn--ghost btn--xs" type="button" data-sheet="tpl-vault" data-sheet-title="法务知识库" data-sheet-sub="legal-kb · 未装载"
+                        data-v-id="legal-kb" data-v-docs="0" data-v-assets="0" data-v-at="—" data-v-grants="0" data-v-size="—">详情</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="empty" data-empty hidden>
+              <svg class="icon"><use href="#i-database"/></svg>
+              <strong>没有匹配的知识库</strong>
+              <p>清空搜索或切换装载状态。</p>
+            </div>
+            <div class="card-foot">
+              <span>4 个库：3 个已装载、1 个未装载；共 214 份文档</span>
+              <span>授权是资源级白名单</span>
+            </div>
+          </div>
+
+          <div data-tab-panel="creds" data-tab-panel-group="kb" data-filter-scope hidden>
+            <div class="toolbar">
+              <div class="row" data-chip-group="state" data-value="all">
+                <button class="chip is-active" type="button" data-chip="all" aria-pressed="true">全部 <span class="chip-count">4</span></button>
+                <button class="chip" type="button" data-chip="active" aria-pressed="false">有效 <span class="chip-count">2</span></button>
+                <button class="chip" type="button" data-chip="expired" aria-pressed="false">已过期 <span class="chip-count">1</span></button>
+                <button class="chip" type="button" data-chip="revoked" aria-pressed="false">已吊销 <span class="chip-count">1</span></button>
+              </div>
+              <div class="toolbar-right">
+                <label class="search-field">
+                  <svg class="icon"><use href="#i-search"/></svg>
+                  <input class="input" type="search" placeholder="搜索凭据标识或账号" data-filter="q" aria-label="搜索凭据" />
+                </label>
+                <span>显示 <b data-filter-count>4</b> / 4</span>
+              </div>
+            </div>
+
+            <div class="table-wrap">
+              <table class="table">
+                <thead>
+                  <tr>
+                    <th>凭据</th>
+                    <th>账号</th>
+                    <th>授权库</th>
+                    <th>状态</th>
+                    <th>创建</th>
+                    <th>到期</th>
+                    <th class="td-actions">操作</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr data-row data-search="kct_a91f4c02e7 felix-he work-kb 有效" data-f-state="active">
+                    <td class="mono">kct_a91f4c02e7</td>
+                    <td>felix-he<span class="cell-id">何斐</span></td>
+                    <td class="mono">work-kb</td>
+                    <td><span class="badge badge--ok">有效</span></td>
+                    <td class="mono">11-06 08:20</td>
+                    <td class="mono">12-06 08:20</td>
+                    <td class="td-actions">
+                      <button class="btn btn--xs" type="button" data-confirm="1" data-confirm-title="续期凭据 kct_a91f4c02e7" data-confirm-desc="续期 30 天，旧凭据立即失效，客户端需要重新拉取。" data-confirm-ok="续期 30 天" data-confirm-toast="凭据已续期至 2027-01-05">续期</button>
+                      <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="吊销凭据 kct_a91f4c02e7" data-confirm-desc="吊销后该客户端立即失去 work-kb 访问权。" data-confirm-ok="吊销" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已吊销凭据 kct_a91f4c02e7">吊销</button>
+                    </td>
+                  </tr>
+                  <tr data-row data-search="kct_7c02b8d519 zhang.wei product-kb 有效 5 天后过期" data-f-state="active">
+                    <td class="mono">kct_7c02b8d519</td>
+                    <td>zhang.wei<span class="cell-id">张伟</span></td>
+                    <td class="mono">product-kb</td>
+                    <td><span class="badge badge--warn">5 天后过期</span></td>
+                    <td class="mono">10-13 09:41</td>
+                    <td class="mono">11-12 09:41</td>
+                    <td class="td-actions">
+                      <button class="btn btn--xs" type="button" data-confirm="1" data-confirm-title="续期凭据 kct_7c02b8d519" data-confirm-desc="续期 30 天，旧凭据立即失效。" data-confirm-ok="续期 30 天" data-confirm-toast="凭据已续期至 2026-12-12">续期</button>
+                      <button class="btn btn--ghost btn--xs" type="button" data-confirm="1" data-confirm-title="吊销凭据 kct_7c02b8d519" data-confirm-desc="吊销后该客户端立即失去 product-kb 访问权。" data-confirm-ok="吊销" data-confirm-danger="1" data-confirm-reason="1" data-confirm-toast="已吊销凭据 kct_7c02b8d519">吊销</button>
+                    </td>
+                  </tr>
+                  <tr data-row data-search="kct_11d8a3f064 li.na work-kb hr-kb 已过期" data-f-state="expired">
+                    <td class="mono">kct_11d8a3f064</td>
+                    <td>li.na<span class="cell-id">李娜</span></td>
+                    <td class="mono">work-kb, hr-kb</td>
+                    <td><span class="badge badge--danger">已过期</span></td>
+                    <td class="mono">10-05 15:02</td>
+                    <td class="mono">11-04 15:02</td>
+                    <td class="td-actions">
+                      <button class="btn btn--xs" type="button" data-confirm="1" data-confirm-title="重新铸造凭据" data-confirm-desc="为 li.na 生成新凭据，授权的库保持不变。" data-confirm-ok="重新铸造" data-confirm-toast="已为 li.na 重新铸造凭据">重新铸造</button>
+                    </td>
+                  </tr>
+                  <tr data-row data-search="kct_4e77c09b12 wang.lei legal-kb 已吊销" data-f-state="revoked">
+                    <td class="mono">kct_4e77c09b12</td>
+                    <td>wang.lei<span class="cell-id">王磊</span></td>
+                    <td class="mono">legal-kb</td>
+                    <td><span class="badge badge--danger">已吊销</span></td>
+                    <td class="mono">09-21 11:18</td>
+                    <td class="mono">10-21 11:18</td>
+                    <td class="td-actions">
+                      <button class="btn btn--ghost btn--xs" type="button" disabled title="账号已禁用，无法重新铸造">重新铸造</button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="empty" data-empty hidden>
+              <svg class="icon"><use href="#i-key"/></svg>
+              <strong>没有匹配的凭据</strong>
+              <p>清空搜索或切换凭据状态。</p>
+            </div>
+            <div class="card-foot">
+              <span>2 个有效、1 个已过期、1 个已吊销；过期凭据不会自动续期</span>
+              <span>凭据只绑定账号，不继承角色</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ========== 授权 Sheet ========== -->
+  <template id="tpl-grant">
+    <div class="alert">
+      <svg class="icon"><use href="#i-info"/></svg>
+      <div class="alert-body">
+        <p class="alert-title">保存时全量替换</p>
+        <p class="alert-desc">勾选结果会覆盖该库的授权名单，而不是增量追加。取消勾选会立即撤销对应账号的访问权。</p>
+      </div>
+    </div>
+    <div>
+      <p class="section-label">账号（6）</p>
+      <div class="check-list" style="margin-top:8px">
+        <label class="check-row" data-grant-account="acc_01">
+          <input type="checkbox" />
+          <div class="check-main"><p class="check-name">何斐 · felix-he</p><p class="check-meta">管理员 · 全部知识库</p></div>
+          <span class="badge">管理员</span>
+        </label>
+        <label class="check-row" data-grant-account="acc_02">
+          <input type="checkbox" />
+          <div class="check-main"><p class="check-name">陈昊 · chen.hao</p><p class="check-meta">管理员 · 可提交发布</p></div>
+          <span class="badge">管理员</span>
+        </label>
+        <label class="check-row" data-grant-account="acc_03">
+          <input type="checkbox" />
+          <div class="check-main"><p class="check-name">张伟 · zhang.wei</p><p class="check-meta">普通账号 · 正常</p></div>
+        </label>
+        <label class="check-row" data-grant-account="acc_04">
+          <input type="checkbox" />
+          <div class="check-main"><p class="check-name">李娜 · li.na</p><p class="check-meta">普通账号 · 凭据已过期</p></div>
+          <span class="badge badge--warn">凭据过期</span>
+        </label>
+        <label class="check-row" data-grant-account="acc_05">
+          <input type="checkbox" />
+          <div class="check-main"><p class="check-name">王磊 · wang.lei</p><p class="check-meta">普通账号 · 已禁用</p></div>
+          <span class="badge badge--danger">已禁用</span>
+        </label>
+        <label class="check-row" data-grant-account="acc_06">
+          <input type="checkbox" />
+          <div class="check-main"><p class="check-name">孙悦 · sun.yue</p><p class="check-meta">普通账号 · 正常</p></div>
+        </label>
+      </div>
+    </div>
+    <div data-sheet-foot>
+      <button class="btn" type="button" data-close>取消</button>
+      <button class="btn btn--primary" type="button" data-close data-toast="授权已保存，名单已全量替换">保存授权</button>
+    </div>
+  </template>
+
+  <!-- ========== 库详情 ========== -->
+  <template id="tpl-vault">
+    <div>
+      <dl class="kv">
+        <dt>知识库标识</dt><dd class="mono">{{id}}</dd>
+        <dt>文档 / 资产</dt><dd>{{docs}} / {{assets}}</dd>
+        <dt>索引完成</dt><dd class="mono">{{at}}</dd>
+        <dt>占用体积</dt><dd class="mono">{{size}}</dd>
+        <dt>已授权</dt><dd>{{grants}} 个账号</dd>
+        <dt>检索方式</dt><dd>向量 + 关键词混合，按文档级权限过滤</dd>
+      </dl>
+    </div>
+    <div>
+      <p class="section-label">最近访问</p>
+      <div class="file-list" style="margin-top:8px">
+        <div class="file-row"><svg class="icon"><use href="#i-eye"/></svg>zhang.wei · guides/onboarding.md<span class="file-size mono">09:22</span></div>
+        <div class="file-row"><svg class="icon"><use href="#i-eye"/></svg>felix-he · 「季度 预算 模板」<span class="file-size mono">09:18</span></div>
+        <div class="file-row"><svg class="icon"><use href="#i-eye"/></svg>sun.yue · assets/budget-q3.xlsx<span class="file-size mono">09:04</span></div>
+      </div>
+    </div>
+    <div class="alert alert--warn">
+      <svg class="icon"><use href="#i-alert"/></svg>
+      <div class="alert-body">
+        <p class="alert-title">删除文档会立即影响检索</p>
+        <p class="alert-desc">索引是增量的；删除后需要重建片段，期间同一路径不会命中旧内容。</p>
+      </div>
+    </div>
+    <div data-sheet-foot>
+      <button class="btn" type="button" data-close>关闭</button>
+      <a class="btn" href="kb-audit.html">查看访问记录</a>
+      <button class="btn btn--primary" type="button" data-close data-toast="已开始重建索引">重建索引</button>
+    </div>
+  </template>
+
+  <!-- ========== Dialog ========== -->
+  <template id="dlg-new-vault">
+    <div class="form">
+      <div class="form-grid">
+        <div class="form-row">
+          <label class="label" for="nvId">知识库标识</label>
+          <input class="input mono" id="nvId" placeholder="procurement-kb" />
+        </div>
+        <div class="form-row">
+          <label class="label" for="nvName">名称</label>
+          <input class="input" id="nvName" placeholder="采购知识库" />
+        </div>
+      </div>
+      <div class="form-row">
+        <label class="label" for="nvDesc">说明</label>
+        <textarea class="textarea" id="nvDesc" placeholder="描述语料范围与维护人"></textarea>
+      </div>
+      <div class="form-row">
+        <label class="label" for="nvPolicy">默认授权策略</label>
+        <select class="select" id="nvPolicy">
+          <option>不授权，创建后手动添加</option>
+          <option>授权给全部管理员</option>
+        </select>
+      </div>
+    </div>
+    <div data-dialog-foot>
+      <button class="btn" type="button" data-close>取消</button>
+      <button class="btn btn--primary" type="button" data-close data-toast="知识库已创建，等待上传文档">创建</button>
+    </div>
+  </template>
+
+  <template id="dlg-upload-doc">
+    <div class="form">
+      <div class="form-row">
+        <label class="label" for="udVault">目标知识库</label>
+        <select class="select" id="udVault">
+          <option>work-kb · 工作知识库</option>
+          <option>product-kb · 产品知识库</option>
+          <option>hr-kb · 人事政策库</option>
+          <option>legal-kb · 法务知识库（未装载）</option>
+        </select>
+      </div>
+      <div class="form-row">
+        <label class="label" for="udFile">文档</label>
+        <input class="input" id="udFile" type="file" multiple />
+        <span class="hint">支持 md / pdf / docx / xlsx；单文件上限 200 MB。</span>
+      </div>
+      <div class="form-row">
+        <label class="label" for="udMode">同名文件</label>
+        <select class="select" id="udMode">
+          <option>覆盖并重建片段</option>
+          <option>保留两份，路径追加序号</option>
+          <option>跳过</option>
+        </select>
+      </div>
+    </div>
+    <div data-dialog-foot>
+      <button class="btn" type="button" data-close>取消</button>
+      <button class="btn btn--primary" type="button" data-close data-toast="已上传 3 个文档，进入索引队列">上传</button>
+    </div>
+  </template>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

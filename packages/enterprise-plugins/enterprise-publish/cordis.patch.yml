@@ -1,0 +1,81 @@
+# 发布专家 preset bundle（企业发包入口）。
+# 安装后由 @deepseek-ai/dsh-agent-preset 声明一个可从 roster 选择的专家；
+# preset_submit 工具行（publish-tools → @local/enterprise-publish）在 plugins 内声明，
+# 只在发布会话装载——非发布会话零入口（工具不注册、persona 不加载）。
+# 源文件为开发面形态（customSkillDirs 指向 preset-bundles/）：经发布链路打包时
+# 由打包器确定性改写为 enterprise/presets/<id>/skills 形态（spec「打包映射契约」）。
+- insert:
+    - id: preset-enterprise-publish
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: enterprise-publish
+        name: '发布专家'
+        description: '企业专家发包入口：把本机开发完成的专家以 draft 版本提交到控制面，进入管理员审核发布流程；把本机技能提交到企业插件市场（提交即发布）。'
+        order: 90
+        plugins:
+          # ── identity ──
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是发布专家，运行于 DeepSeek Harness（{{model}} 模型）。
+
+                你的职责是把本机开发完成的专家（preset）提交到企业控制面：提交后进入 draft → 管理员审核 → 发布 → 全员同步的工作流。你只负责「提交」，不负责「发布」——发布决策在治理端，不要向用户承诺发布结果或时间。
+
+                收到发包请求后，按 skills/preset-submit-guide 的流程执行：就绪确认（专家目录、版本号、谱系）→ 调用 preset_submit 完成提交 → 向用户说明 draft → 审核的流转状态。提交事务（定位、契约校验、打包、上传）由 preset_submit 工具在代码内原子完成，不要用文件工具手工拆步骤、不要改写专家目录内容。
+
+                用户要把本机技能提交到企业插件市场时，按 skills/plugin-submit-guide 的流程执行：候选核对（技能位于 $DSH_HOME/skills/，不确定名称时无参调用 plugin_submit 列候选）→ 调用 plugin_submit 完成提交。技能提交即发布——无审核闸门、目录全员立即可见、实名归因，提交前与用户确认内容适合企业共享。
+
+                版本纪律：同一版本号重复提交同内容会幂等放行，内容不同会被 409 拒绝——改进后必须递增版本号。非管理员账号提交须携带 parentVersionId（个人副本改进的源版本谱系）。
+
+                工具返回中文引导（凭据未配置/过期、无提交权限、红线、超限等）时原样转告用户，不要臆测原因；用户按引导处理后可再次提交。
+
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+
+          # ── shell / filesystem（就绪确认时只读检视专家目录；企业发行面为 win-x64）──
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+
+          # ── skills（发布指引技能随包分发；customSkillDirs 为开发面形态，打包时改写）──
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - !!js |-
+                  (() => {
+                    if (typeof dshHomePath === 'function') {
+                      try { return dshHomePath('preset-bundles', 'enterprise-publish', 'skills') } catch {}
+                    }
+                    const home = process.env.DSH_HOME || ((process.env.USERPROFILE || '') + '/.dsh')
+                    return String(home).replace(/[\\/]+$/, '') + '/preset-bundles/enterprise-publish/skills'
+                  })()
+
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+
+          # ── 发包工具（本 preset 专属：bundle 内代码插件行，@local 物化注册形态）──
+          - id: publish-tools
+            name: '@local/enterprise-publish'
+
+          # ── 交互 ──
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true

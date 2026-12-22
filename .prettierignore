@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+pnpm-lock.yaml
+docs
+keys
+data
+packages/enterprise-plugins/kb-panel/lib/client.js
+packages/enterprise-plugins/market-panel/lib/client.js

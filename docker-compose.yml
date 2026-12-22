@@ -1,0 +1,96 @@
+# 单机生产编排：后端（含治理端 /console/）+ PostgreSQL + 监督进程。
+# 默认使用本地镜像名，源码机构建用 docker compose up --build。
+# 已有仓库镜像时，用环境变量覆盖 DSH_POSTGRES_IMAGE、DSH_SERVER_IMAGE、DSH_CLOUD_HOST_IMAGE。
+# 用法见 deploy/README.md。
+#
+# 第一次启动前：
+#   mkdir -p /etc/dsh-enterprise/keys /var/lib/dsh-enterprise/data /var/lib/dsh-enterprise/postgres /var/lib/dsh-enterprise/cloud-host
+#   chown 999:999 /var/lib/dsh-enterprise/postgres
+#   安装 deploy/env.example 为 /etc/dsh-enterprise/env（权限 600）
+#   把签名私钥和公钥放成
+#     /etc/dsh-enterprise/keys/signing.pem
+#     /etc/dsh-enterprise/keys/signing.pub.pem
+#   进程启动就要读到公钥。
+# 数据库宿主机端口 5433 发布在全部网卡上，局域网可直连，口令是唯一门槛。
+# 容器内仍是 5432，后端通过服务名 postgres 连接，不走宿主机端口。
+# 构建镜像前，Windows 上先跑 packages/client-shell/host/build.ps1，
+# 并把 host.exe 与 .src-stamp 留在源码树里。
+
+services:
+  postgres:
+    image: ${DSH_POSTGRES_IMAGE:-postgres:16-bookworm}
+    environment:
+      POSTGRES_USER: dsh
+      POSTGRES_DB: dsh_enterprise
+    env_file:
+      - /etc/dsh-enterprise/env
+    ports:
+      - '5433:5432'
+    volumes:
+      - /var/lib/dsh-enterprise/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U dsh -d dsh_enterprise']
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  server:
+    image: ${DSH_SERVER_IMAGE:-dsh-enterprise-server:local}
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile
+    init: true
+    env_file:
+      - /etc/dsh-enterprise/env
+    environment:
+      SERVER_HOST: 0.0.0.0
+      SERVER_PORT: '3000'
+      DATA_DIR: /var/lib/dsh-enterprise/data
+      SIGNING_KEY_PATH: /etc/dsh-enterprise/keys/signing.pem
+    ports:
+      - '3000:3000'
+    volumes:
+      - /var/lib/dsh-enterprise/data:/var/lib/dsh-enterprise/data
+      - /etc/dsh-enterprise/keys:/etc/dsh-enterprise/keys:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3000/health').then((r)=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+
+  cloud-host:
+    image: ${DSH_CLOUD_HOST_IMAGE:-dsh-enterprise-cloud-host:local}
+    build:
+      context: .
+      dockerfile: deploy/Dockerfile.cloud-host
+    init: true
+    env_file:
+      - /etc/dsh-enterprise/env
+    environment:
+      CLOUD_HOST_LISTEN_HOST: 0.0.0.0
+      CLOUD_HOST_DATA_DIR: /var/lib/dsh-enterprise/cloud-host
+      CLOUD_HOST_CONTROL_PLANE_URL: http://server:3000
+      # 须与下方 networks.default.name 一致，使云 home 容器与控制面同网且 config.json 可达 server:3000
+      CLOUD_HOME_DOCKER_NETWORK: dsh-enterprise_default
+    ports:
+      - '3921:3921'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - /var/lib/dsh-enterprise/cloud-host:/var/lib/dsh-enterprise/cloud-host
+    restart: unless-stopped
+
+networks:
+  default:
+    name: dsh-enterprise_default

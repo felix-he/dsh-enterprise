@@ -1,0 +1,30 @@
+{
+  "name": "@dsh-enterprise/cloud-host",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts",
+    "./types": "./src/types.ts",
+    "./staged-tar": "./src/plugin/staged-tar.ts",
+    "./plugin-request": "./src/plugin/request-file.ts",
+    "./config": "./src/config.ts"
+  },
+  "scripts": {
+    "start": "tsx src/main.ts",
+    "dev": "tsx watch src/main.ts",
+    "check": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@dsh-enterprise/shared": "workspace:*",
+    "dotenv": "^18.0.8",
+    "fastify": "^5.12.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

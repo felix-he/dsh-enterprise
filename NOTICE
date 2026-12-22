@@ -1,0 +1,15 @@
+dsh-enterprise
+Copyright 2026 felix-he
+
+This product is licensed under the Apache License, Version 2.0.
+
+This project is an independent enterprise control plane for DeepSeek Harness.
+It is not affiliated with, endorsed by, or sponsored by DeepSeek.
+DeepSeek and DeepSeek Harness are trademarks of their respective owners.
+
+The Windows launcher vendors Microsoft Edge WebView2 assemblies.
+See packages/client-shell/host/vendor/LICENSE.txt and
+packages/client-shell/host/vendor/NOTICE.txt.
+
+This repository does not include the official DeepSeek Harness desktop
+application or runtime. Install those separately from the official distribution.

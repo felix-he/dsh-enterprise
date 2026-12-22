@@ -1,0 +1,578 @@
+/*
+ * 启动器前端样式（视觉规范落地：客户区 720×648，左栏 292 / 右栏 428）
+ * 规范唯一来源：docs/desktop-package/03-启动器登录窗设计规范.md（本文只实现，不重新设计）。
+ * `:root` 令牌为唯一视觉事实源：颜色 / 字号行高 / 间距 / 控件尺寸 / 圆角 / 焦点环；
+ *   组件样式零裸值（仅 54 / 152 / 72 / 36 等布局推导值按规范 §3.2 例外并注明来源）。
+ * 窗口尺寸唯一写入点：body（720×648 = 宿主 Form.ClientSize 的逻辑口径，见规范 §2.1/§2.5）。
+ * 面板可见性仍由 view.tsx 内联 display:flex/none 切换（常驻 DOM，切回登录输入保留）。
+ */
+
+:root {
+  /* —— 品牌 —— */
+  --brand-primary: #3d6bf5;
+  --brand-primary-hover: #3057dc;
+  --brand-primary-deep: #2a4fd6;
+  --brand-primary-light: #6c93ff; /* 仅 logo 渐变亮端，不得用于文本 */
+  --brand-bg: linear-gradient(160deg, var(--brand-primary) 0%, var(--brand-primary-deep) 100%);
+  --brand-text: #ffffff;
+
+  /* —— 表面 —— */
+  --surface: #f5f6f8;
+  --surface-control: #ffffff;
+  --surface-hover: #f0f2f6;
+  --surface-pressed: #e9ebef;
+  --surface-disabled: #f2f3f5;
+
+  /* —— 文本 —— */
+  --color-text: #1f2329;
+  --color-text-label: #4b5563;
+  --color-text-secondary: #667085;
+  --color-link: #2f55d9;
+  --color-disabled: #a0a4ad;
+
+  /* —— 线与语义 —— */
+  --color-border: #c9cdd4;
+  --color-border-hover: #a9b0bb;
+  --color-error: #b22222;
+  --color-success: #008000;
+  --focus-ring: 0 0 0 3px rgba(61, 107, 245, 0.18);
+
+  /* —— 字号 / 行高（行高一律 4 的倍数，规范 §5.2）—— */
+  --font-brand: 28px;
+  --lh-brand: 36px;
+  --font-title: 22px;
+  --lh-title: 32px;
+  --font-section: 16px;
+  --lh-section: 24px;
+  --font-action: 15px;
+  --lh-action: 24px;
+  --font-body: 14px;
+  --lh-body: 20px;
+  --font-caption: 13px;
+  --lh-caption: 20px;
+  --lh-message: 16px; /* 提示行专用行高（规范 §2.4 第 11 项） */
+  --font-micro: 12px;
+  --lh-micro: 16px;
+
+  /* —— 间距标尺（8pt 栅格，4px 为半档）—— */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+  --space-8: 40px;
+
+  /* —— 控件尺寸与圆角 —— */
+  --control-height: 40px;
+  --action-height: 44px;
+  --radius-control: 6px;
+  --radius-bar: 4px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  width: 720px;
+  height: 648px;
+  overflow: hidden;
+  background: var(--surface);
+  color: var(--color-text);
+  font-family: 'Segoe UI', 'Microsoft YaHei UI', 'Microsoft YaHei', sans-serif;
+  font-size: var(--font-body);
+  line-height: var(--lh-body);
+}
+
+/* —— 应用骨架：grid 左右分栏（覆盖面板以此层 inset:0 铺满）—— */
+.app {
+  position: relative;
+  display: grid;
+  grid-template-columns: 292px 1fr;
+  grid-template-rows: 1fr;
+  width: 100%;
+  height: 100%;
+}
+
+/* —— 左品牌区：顶部品牌信息组 / 中部扫码视图落位预留 / 底部 slogan —— */
+.brand-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 72px var(--space-8) 36px; /* 上 72：客户区顶起排（规范 §3.1、§6.7） */
+  background: var(--brand-bg);
+  color: var(--brand-text);
+}
+
+.brand-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6); /* logo → 产品名 24 */
+}
+
+.brand-logo {
+  display: block;
+  width: 40px;
+  height: 40px;
+}
+
+.brand-name {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3); /* 产品名 → 副标 12 */
+}
+
+.brand-title {
+  font-size: var(--font-brand);
+  line-height: var(--lh-brand);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.brand-subtitle {
+  font-size: var(--font-caption);
+  line-height: var(--lh-caption);
+  letter-spacing: 0.08em;
+}
+
+/* 底部 slogan：与右下角「检查更新」同一水平基线（规范 §2.3） */
+.brand-slogan {
+  position: absolute;
+  left: var(--space-8);
+  bottom: 36px;
+  font-size: var(--font-caption);
+  line-height: var(--lh-caption);
+  color: var(--brand-text); /* 品牌区文本一律纯白（半透明白在渐变上不足 4.5:1） */
+}
+
+/* —— 右内容区：登录/编排两面板竖直叠放（同一时刻仅一个可见）—— */
+.content-pane {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 0;
+}
+
+/* —— 通用 —— */
+.panel-title {
+  font-weight: 600;
+  font-size: var(--font-section);
+  line-height: var(--lh-section);
+  color: var(--color-text);
+}
+
+/* —— 登录面板：固定 320 宽，flex 纵向下 margin:auto 实现横纵居中（规范 §2.3）—— */
+.login-panel {
+  flex-direction: column;
+  width: 320px;
+  margin: auto;
+  /* Task 4 动效：极轻进入淡入——display:none 期间动画不运行，重新可见时从头播一次 */
+  animation: panel-enter 120ms ease;
+}
+
+.login-title {
+  font-size: var(--font-title);
+  line-height: var(--lh-title);
+}
+
+.login-lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-caption);
+  line-height: var(--lh-caption);
+  color: var(--color-text-secondary);
+}
+
+/* 登录方式区：方式组件位竖直排布（本期仅 password；后期 'wechat-qr' 等经扩表落位此处） */
+.login-methods {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-7);
+}
+
+/* 字段：label 行（20）+ 间距 8 + 控件 40 = 68（规范 §2.4 第 5/7 项）。
+ * 行高显式钉死 20/40——按钮的 2px 上下内边距会溢出 20px 行而不撑高，保证 68 不被破坏 */
+.field {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  grid-template-rows: var(--lh-caption) var(--control-height);
+  gap: var(--space-2) 0;
+}
+
+.login-label {
+  grid-area: 1 / 1;
+  align-self: center;
+  font-size: var(--font-caption);
+  line-height: var(--lh-caption);
+  font-weight: 500;
+  color: var(--color-text-label);
+}
+
+/* 「忘记密码」行内文字按钮：DOM 顺序在 input 之后（Tab 顺序 输入 → 忘记密码），视觉置于 label 行右端 */
+.field-link {
+  grid-area: 1 / 2;
+  align-self: center;
+  justify-self: end;
+  padding: 2px 0; /* 命中区 20 + 4 = 24（规范 §8） */
+  font-family: inherit;
+  font-size: var(--font-caption);
+  line-height: var(--lh-caption);
+  color: var(--color-link);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: color 120ms ease;
+}
+
+.field-link:hover {
+  color: var(--brand-primary-deep);
+}
+
+.field-link:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.login-input {
+  grid-area: 2 / 1 / 3 / 3;
+  width: 100%;
+  height: var(--control-height);
+  padding: 0 var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  background: var(--surface-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  transition:
+    border-color 120ms ease,
+    box-shadow 120ms ease;
+}
+
+.login-input::placeholder {
+  color: var(--color-text-secondary);
+}
+
+/* hover：边框微反馈（focus 规则在后，聚焦时品牌描边优先） */
+.login-input:hover {
+  border-color: var(--color-border-hover);
+}
+
+/* focus：品牌色描边 + 克制外发光（替代默认 outline，键盘可见性保持） */
+.login-input:focus {
+  border-color: var(--brand-primary);
+  box-shadow: var(--focus-ring);
+  outline: none;
+}
+
+/* 主按钮：320×44、圆角 6、白字品牌蓝底；hover 加深（提亮会使白字跌破 4.5:1） */
+.login-submit {
+  width: 100%;
+  height: var(--action-height);
+  margin-top: var(--space-6);
+  padding: 0 var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-action);
+  line-height: var(--lh-action);
+  font-weight: 500;
+  color: var(--brand-text);
+  background: var(--brand-primary);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.login-submit:hover:not(:disabled) {
+  background: var(--brand-primary-hover);
+}
+
+.login-submit:active:not(:disabled) {
+  background: var(--brand-primary-deep);
+}
+
+.login-submit:disabled {
+  color: var(--color-disabled);
+  background: var(--surface-disabled);
+  cursor: not-allowed;
+}
+
+.login-submit:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* 加载态：本期不启用（点击登录即切编排面板，无从呈现），仅保留语义样式供后续启用 */
+.login-submit[aria-busy='true'] {
+  cursor: progress;
+}
+
+/* 提示行：常驻预留 16px，单行互斥，超长省略（全文经 title 呈现）；
+ * 出现/消失不改变表单总高 344 与上下留白 152（规范 §6.8、§7.7） */
+.login-message {
+  margin-top: var(--space-3);
+  height: var(--lh-message);
+  font-size: var(--font-caption);
+  line-height: var(--lh-message);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 提示行内非错误信息用次级灰（规范 §6.8），覆盖通用 tone-black */
+.login-message.tone-black {
+  color: var(--color-text-secondary);
+}
+
+/* 「检查更新」：右下角落位（相对 .content-pane），不参与表单居中 */
+.check-update {
+  position: absolute;
+  right: var(--space-7);
+  bottom: 36px;
+  height: var(--lh-section);
+  padding: 0 var(--space-1);
+  font-family: inherit;
+  font-size: var(--font-micro);
+  line-height: var(--lh-section);
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition:
+    color 120ms ease,
+    background-color 120ms ease;
+}
+
+.check-update:hover:not(:disabled) {
+  color: var(--color-text);
+  background: var(--surface-hover);
+}
+
+.check-update:active:not(:disabled) {
+  background: var(--surface-pressed);
+}
+
+.check-update:disabled {
+  color: var(--color-disabled);
+  cursor: not-allowed;
+}
+
+.check-update:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+/* —— 消息语义色（tone-<MessageTone> 类）：错误红 / 成功绿 / 中性黑 —— */
+.tone-black {
+  color: var(--color-text);
+}
+
+.tone-firebrick {
+  color: var(--color-error);
+}
+
+.tone-green {
+  color: var(--color-success);
+}
+
+/* —— 编排面板：贴顶 320 宽（不参与登录面板的居中）—— */
+.flow-panel {
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 320px;
+  margin: var(--space-7) auto 0;
+  animation: panel-enter 120ms ease;
+}
+
+@keyframes panel-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* 步骤行：12/16，行距按 12 分隔（规范 §6.9：原 line-height:2 与 24 刻度耦合，已解除） */
+.step {
+  font-size: var(--font-micro);
+  line-height: var(--lh-micro);
+  color: var(--color-text-secondary); /* pending 默认：未开始步骤视觉退后 */
+  transition: color 180ms ease;
+}
+
+.step-running {
+  color: var(--brand-primary);
+}
+
+.step-done {
+  color: var(--color-success);
+}
+
+.step-failed {
+  color: var(--color-error);
+}
+
+.flow-status {
+  font-size: var(--font-caption);
+  line-height: var(--lh-caption);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.btn {
+  align-self: flex-start;
+  height: var(--control-height);
+  min-width: 96px;
+  padding: 0 var(--space-3);
+  font-family: inherit;
+  font-size: var(--font-body);
+  line-height: var(--lh-body);
+  color: var(--color-text);
+  background: var(--surface-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 2px;
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-hover);
+  border-color: var(--color-border-hover);
+}
+
+.btn:active:not(:disabled) {
+  background: var(--surface-pressed);
+}
+
+.btn:disabled {
+  color: var(--color-disabled);
+  background: var(--surface-disabled);
+  border-color: var(--color-border);
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  color: var(--brand-text);
+  background: var(--brand-primary);
+  border-color: var(--brand-primary-deep);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--brand-primary-hover);
+  border-color: var(--brand-primary-deep);
+}
+
+.btn-primary:active:not(:disabled) {
+  background: var(--brand-primary-deep);
+}
+
+/* —— 覆盖面板：inset:0 盖全窗（含品牌区），内部常规文档流 —— */
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-7) var(--space-8);
+  background: var(--surface); /* 不透底：旧壳顶层 Panel 语义（须盖住品牌区） */
+  animation: overlay-enter 150ms ease;
+}
+
+@keyframes overlay-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+.overlay-message {
+  font-size: var(--font-caption);
+  line-height: var(--lh-caption);
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.overlay-actions {
+  display: flex;
+  gap: var(--space-3);
+}
+
+/* —— 桌面升级进度条（旧壳 ProgressBar 语义：download=Continuous / install=Marquee）—— */
+.upgrade-bar {
+  position: relative; /* 跑马灯 fill 的定位基准 */
+  height: var(--space-6);
+  overflow: hidden;
+  background: var(--surface-control);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-bar);
+}
+
+.upgrade-bar-fill {
+  height: 100%;
+  background: var(--brand-primary); /* 过程态用品牌色，不用成功绿；改主色令牌即联动 */
+  transition: width 250ms ease;
+}
+
+.upgrade-bar-marquee-fill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 40%;
+  background: var(--brand-primary);
+  animation: upgrade-marquee 1.8s linear infinite;
+}
+
+@keyframes upgrade-marquee {
+  from {
+    left: -40%;
+  }
+  to {
+    left: 100%;
+  }
+}
+
+/* —— 动效全量降级：prefers-reduced-motion: reduce 时关停全部过渡/淡入/跑马灯。
+ *   交互态颜色值本身不变（仅瞬时切换），功能零损失；进度语义靠文案兜底。—— */
+@media (prefers-reduced-motion: reduce) {
+  .login-submit,
+  .login-input,
+  .field-link,
+  .check-update,
+  .btn,
+  .step,
+  .upgrade-bar-fill,
+  .login-panel,
+  .flow-panel,
+  .overlay {
+    transition: none;
+    animation: none;
+  }
+
+  /* install 不确定进度跑马灯降级呈现：静态半透明满轨填充——零运动且保留「处理中」语义 */
+  .upgrade-bar-marquee-fill {
+    animation: none;
+    left: 0;
+    width: 100%;
+    opacity: 0.45;
+  }
+}

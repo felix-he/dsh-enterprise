@@ -1,0 +1,64 @@
+# 监督进程。构建段编译，运行段只留编译结果、生产依赖和 docker 客户端。
+# 客户端只链 libc，run/stop/rm/logs/exec 都在这一个文件里。守护进程在宿主机上，
+# 容器通过挂载的套接字调用，不安装 docker.io 整包。
+FROM node:24-bookworm-slim AS build
+
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0 \
+    CI=true \
+    COREPACK_NPM_REGISTRY=https://registry.npmmirror.com \
+    npm_config_registry=https://registry.npmmirror.com
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends ca-certificates \
+  && rm -rf /var/lib/apt/lists/*
+
+RUN corepack enable && corepack prepare pnpm@11.7.0 --activate
+
+WORKDIR /opt/dsh-enterprise
+
+# 仅拷 lockfile 与 package 清单，业务源码变更不使安装层失效。
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+COPY packages/client-shell/package.json ./packages/client-shell/
+COPY packages/cloud-host/package.json ./packages/cloud-host/
+COPY packages/console-next/package.json ./packages/console-next/
+COPY packages/enterprise-plugins/package.json ./packages/enterprise-plugins/
+COPY packages/server/package.json ./packages/server/
+COPY packages/shared/package.json ./packages/shared/
+
+RUN pnpm install --frozen-lockfile --filter @dsh-enterprise/cloud-host... --filter @dsh-enterprise/shared
+
+COPY . .
+RUN pnpm --filter @dsh-enterprise/shared exec tsc -p tsconfig.build.json \
+  && cp packages/shared/src/extension-pack.js packages/shared/dist/extension-pack.js
+RUN pnpm --filter @dsh-enterprise/cloud-host exec tsc -p tsconfig.build.json
+RUN node deploy/use-dist-exports.mjs
+RUN pnpm --filter @dsh-enterprise/cloud-host --prod deploy --legacy /opt/deploy/cloud-host
+
+FROM node:24-bookworm-slim AS docker-cli
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends docker.io \
+  && rm -rf /var/lib/apt/lists/*
+
+FROM node:24-bookworm-slim
+
+ENV CLOUD_HOST_LISTEN_HOST=0.0.0.0 \
+    CLOUD_HOST_DATA_DIR=/var/lib/dsh-enterprise/cloud-host \
+    NODE_ENV=production
+
+COPY --from=docker-cli /usr/bin/docker /usr/bin/docker
+RUN docker --version
+
+WORKDIR /opt/dsh-enterprise
+
+COPY --from=build /opt/deploy/cloud-host/node_modules /opt/deploy/cloud-host/node_modules
+RUN ln -s /opt/deploy/cloud-host/node_modules /opt/dsh-enterprise/node_modules \
+  && node --input-type=module -e "await import('fastify'); await import('@dsh-enterprise/shared');"
+COPY --from=build /opt/dsh-enterprise/packages/cloud-host/package.json ./packages/cloud-host/package.json
+COPY --from=build /opt/dsh-enterprise/packages/cloud-host/dist ./packages/cloud-host/dist
+COPY --from=build /opt/dsh-enterprise/packages/shared/package.json ./packages/shared/package.json
+COPY --from=build /opt/dsh-enterprise/packages/shared/dist ./packages/shared/dist
+
+EXPOSE 3921
+
+CMD ["node", "packages/cloud-host/dist/main.js"]

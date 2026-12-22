@@ -1,0 +1,39 @@
+{
+  "name": "@dsh-enterprise/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "tsx src/index.ts",
+    "check": "tsc --noEmit",
+    "test": "vitest run",
+    "db:generate": "drizzle-kit generate",
+    "db:seed": "tsx src/db/seed.ts"
+  },
+  "dependencies": {
+    "@dsh-enterprise/shared": "workspace:*",
+    "@dsh-enterprise/cloud-host": "workspace:*",
+    "@fastify/multipart": "^10.1.4",
+    "@fastify/static": "^10.1.7",
+    "@fastify/type-provider-typebox": "^6.3.0",
+    "@sinclair/typebox": "^0.34.52",
+    "dotenv": "^18.0.8",
+    "drizzle-orm": "^0.45.4",
+    "fastify": "^5.12.7",
+    "fflate": "^0.8.3",
+    "flexsearch": "^0.8.212",
+    "esbuild": "^0.28.2",
+    "pg": "^8.23.1",
+    "postject": "1.0.0-alpha.6",
+    "yaml": "^2.9.1",
+    "yauzl": "^3.4.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@types/pg": "^8.23.1",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3"
+  }
+}

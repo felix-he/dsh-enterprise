@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "企业知识库检索工具",
+    "description": "为会话提供 kb_list_vaults / kb_search / kb_read / kb_submit 四工具与 kb-retrieval 技能，检索与投稿收件企业知识库。"
+  }
+}

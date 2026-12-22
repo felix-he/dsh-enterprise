@@ -1,0 +1,1 @@
+ALTER TABLE "kb_grants" ADD COLUMN IF NOT EXISTS "can_write" boolean NOT NULL DEFAULT false; -- 可写蕴含可读（M2）

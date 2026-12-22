@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>DSH 启动器宿主冒烟测试页</title>
+<style>
+  body { font-family: "Microsoft YaHei UI", sans-serif; font-size: 13px; margin: 16px; }
+  #log { margin-top: 12px; padding: 8px; height: 150px; overflow-y: auto;
+         border: 1px solid #ccc; background: #fafafa; white-space: pre-wrap; }
+  button { margin-right: 8px; padding: 4px 12px; }
+</style>
+</head>
+<body>
+  <strong>WebView2 宿主冒烟测试页</strong>
+  <div style="margin-top: 10px;">
+    <button onclick="sendBusy(true)">__hostState busy=true</button>
+    <button onclick="sendBusy(false)">__hostState busy=false</button>
+    <button onclick="sendClosed()">event:closed</button>
+  </div>
+  <div id="log"></div>
+<script>
+  'use strict';
+  function post(obj) { window.chrome.webview.postMessage(obj); }
+  function log(t) {
+    var d = document.getElementById('log');
+    var p = document.createElement('div');
+    p.textContent = t;
+    d.appendChild(p);
+    d.scrollTop = d.scrollHeight;
+  }
+  // 宿主注入为字符串（原始 JSON 行），页面 JSON.parse（契约 4：字符串注入）
+  window.chrome.webview.addEventListener('message', function (e) {
+    log('< ' + e.data);
+    var m = null;
+    try { m = JSON.parse(e.data); } catch (err) { return; }
+    if (m && m.type === 'init') {
+      post({ __hostState: { busy: true } }); // 模拟编排开始：宿主镜像 busy、不转发 stdout
+      log('> __hostState {"busy":true}（init 自动回发）');
+    }
+  });
+  function sendBusy(b) { post({ __hostState: { busy: b } }); log('> __hostState {"busy":' + b + '}'); }
+  function sendClosed() { post({ event: 'closed' }); log('> {"event":"closed"}'); }
+  post({ event: 'ready' }); // 页面就绪：解锁宿主缓冲 + 转发 stdout
+  log('> {"event":"ready"}');
+</script>
+</body>
+</html>

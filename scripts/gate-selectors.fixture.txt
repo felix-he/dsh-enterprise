@@ -1,0 +1,34 @@
+/**
+ * 说明：本文件故意违规，用于回归验证 eslint.console.config.js 的选择器是否仍然生效。
+ * 以 .txt 存放，避免被仓库 root lint 扫描；由 scripts/check-eslint-selectors.mjs 复制为
+ * 临时 .tsx 后交给 ESLint 检查，逐条比对期望告警。
+ * 用途：改规则时自检，不接入 CI，也不在 `pnpm gates:console` 内。
+ *
+ * 期望告警（共 10 条，按出现顺序）：
+ * 1  ADR-011：控制台禁止 antd。            ← import 'antd'
+ * 2  ADR-011：控制台禁止 antd。            ← import 'antd/es/button'
+ * 3  只经 components/ui 使用 Radix。       ← import '@radix-ui/react-slot'
+ * 4  只经 components/ui 使用 Radix。       ← import 'radix-ui'（统一包形态）
+ * 5  动态 import antd 同样禁止。           ← import('antd/es/button')
+ * 6  动态 import Radix 同样禁止。          ← import('@radix-ui/react-dialog')
+ * 7  动态 import Radix 同样禁止。          ← import('radix-ui')
+ * 8  style 只允许变量或含变量的表达式。    ← style={{ width: '256px' }}
+ * 9  禁止注入 HTML。                       ← dangerouslySetInnerHTML
+ * 10 禁止 innerHTML 赋值。                 ← el.innerHTML = 'x'
+ */
+import { Button } from 'antd';
+import { Button as B } from 'antd/es/button';
+import { Slot } from '@radix-ui/react-slot';
+import { Dialog as D } from 'radix-ui';
+
+export const loadAntd = () => import('antd/es/button');
+export const loadRadix = () => import('@radix-ui/react-dialog');
+export const loadRadixUnified = () => import('radix-ui');
+
+export const C = () => <div style={{ width: '256px' }} dangerouslySetInnerHTML={{ __html: 'x' }} />;
+
+export function setHtml(el: HTMLElement) {
+  el.innerHTML = 'x';
+}
+
+export const useImports = () => [Button, B, C, Slot, D];

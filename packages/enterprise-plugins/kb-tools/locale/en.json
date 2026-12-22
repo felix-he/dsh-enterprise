@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Enterprise KB Tools",
+    "description": "Provides kb_list_vaults / kb_search / kb_read / kb_submit tools and the kb-retrieval skill for in-session enterprise KB retrieval and inbox submissions."
+  }
+}

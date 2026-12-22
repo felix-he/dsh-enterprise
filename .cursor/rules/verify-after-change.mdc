@@ -1,0 +1,15 @@
+---
+description: 代码改动后只对触碰文件跑 eslint、prettier、vitest 和 tsc
+alwaysApply: true
+---
+
+# 改动后验证
+
+应用代码改动后，在收尾前跑这四项，范围限于本次触碰的源文件和所属包：
+
+- eslint：只 lint 触碰文件，不跑全仓 `pnpm lint`
+- prettier：只格式化触碰文件，不跑全仓 `pnpm format`
+- vitest：跑受影响包的测试
+- `tsc --noEmit`：跑受影响包的 `check`（根脚本 `pnpm check` 会递归到各包的 `tsc --noEmit`）
+
+不得改写构建产物（`**/dist/**`、`**/lib/client.js`）、`packages/server/data/**`，以及 vendored 字节守卫（`extension-market/lib/extension-pack.js`，以及 extension-market、enterprise-publish、kb-tools 的 `lib/define-tool.js`）。这些文件也不纳入 prettier / eslint 写入。

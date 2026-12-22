@@ -1,0 +1,57 @@
+# 依赖
+node_modules/
+.pnpm-store/
+/.kb-build-deps/
+
+# 构建产物
+dist/
+dist-rollback/
+build/
+out/
+.build/
+*.tsbuildinfo
+
+# 面板 client 包由 scripts/build.mjs 写出，不入库。ui-brand/lib/client.js 是手写源码，仍入库
+packages/enterprise-plugins/kb-panel/lib/client.js
+packages/enterprise-plugins/market-panel/lib/client.js
+
+# 包管理
+.pnpm-debug.log*
+
+# 环境与凭据（凭据不进仓库；.env.example 为模板，入库）
+.env
+.env.*
+!.env.example
+keys/
+*.local
+
+# 凭据与运行时标识兜底（任何路径）
+**/.credentials.yaml
+**/.anonymous-user-id
+
+# 服务端数据目录（bundle 落盘等）
+data/
+
+# 运行时状态（发行红线：会话日志/凭据/遥测不入库）
+*.log
+logs/
+tmp/
+.cache/
+coverage/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# 操作系统
+.DS_Store
+Thumbs.db
+
+# 启动器宿主构建产物（build.ps1 产物与 vendor 拷出件；vendor/ 为入库真源）
+packages/client-shell/host/host.exe
+packages/client-shell/host/*.dll
+# 资产源指纹（build.ts ensureGuiArtifacts 构建成功后记录；web 侧已由 dist/ 规则覆盖）
+packages/client-shell/host/.src-fingerprint
+packages/client-shell/host/.src-stamp
+.workbuddy/

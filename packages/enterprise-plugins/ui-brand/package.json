@@ -1,0 +1,23 @@
+{
+  "name": "@local/ui-brand",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Enterprise branding for the desktop distribution.",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-renderer",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ],
+      "platform": "web"
+    }
+  }
+}

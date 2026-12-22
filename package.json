@@ -1,0 +1,51 @@
+{
+  "name": "dsh-enterprise",
+  "version": "0.0.0",
+  "private": true,
+  "license": "Apache-2.0",
+  "type": "module",
+  "packageManager": "pnpm@11.7.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @dsh-enterprise/server --filter @dsh-enterprise/console-next dev",
+    "dev:server": "pnpm --filter @dsh-enterprise/server dev",
+    "dev:console": "pnpm --filter @dsh-enterprise/console-next dev",
+    "dev:cloud-host": "pnpm --filter @dsh-enterprise/cloud-host dev",
+    "build": "pnpm -r build",
+    "check": "pnpm -r check",
+    "test": "pnpm -r test",
+    "verify:control-plane": "pnpm --filter @dsh-enterprise/server exec tsx scripts/verify-control-plane.ts",
+    "verify:artifact-sync": "pnpm --filter @dsh-enterprise/server exec tsx scripts/verify-artifact-sync.ts",
+    "verify:governance": "pnpm --filter @dsh-enterprise/server exec tsx scripts/verify-governance.ts",
+    "verify:preset-submit": "pnpm --filter @dsh-enterprise/server exec tsx scripts/verify-preset-submit.ts",
+    "verify:artifact-visibility": "pnpm --filter @dsh-enterprise/server exec tsx scripts/verify-artifact-visibility.ts",
+    "verify:kb": "pnpm --filter @dsh-enterprise/server exec tsx scripts/verify-kb.ts",
+    "verify:extension-market": "pnpm --filter @dsh-enterprise/server exec tsx scripts/verify-extension-market.ts",
+    "verify:desktop-packages": "pnpm --filter @dsh-enterprise/server exec tsx scripts/verify-desktop-packages.ts",
+    "register:publish-expert": "pnpm --filter @dsh-enterprise/server exec tsx scripts/register-publish-expert.ts",
+    "contract:desktop-update": "pnpm --filter @dsh-enterprise/client-shell exec tsx scripts/contract-desktop-update.ts",
+    "contract:dump-config": "pnpm --filter @dsh-enterprise/client-shell exec tsx scripts/contract-dump-config.ts",
+    "lint": "eslint .",
+    "lint:console": "eslint --config eslint.console.config.js packages/console-next/src",
+    "gates:console": "node scripts/run-console-gates.mjs",
+    "gates:selectors": "node scripts/check-eslint-selectors.mjs",
+    "format": "prettier --write .",
+    "keys:generate": "node scripts/generate-dev-keys.mjs",
+    "plugins:build": "pnpm --filter @dsh-enterprise/server exec tsx scripts/plugins-build.ts",
+    "plugins:dev-home": "pnpm --filter @dsh-enterprise/server exec tsx scripts/plugins-dev-home.ts",
+    "plugins:pack": "pnpm --filter @dsh-enterprise/server exec tsx scripts/pack-artifact.ts"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.12.0",
+    "eslint-plugin-jsdoc": "^65.4.2",
+    "globals": "^17.13.0",
+    "prettier": "^3.9.10",
+    "tsx": "^4.23.15",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.71.2",
+    "vitest": "^5.0.5"
+  }
+}
