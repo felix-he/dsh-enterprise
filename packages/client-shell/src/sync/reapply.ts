@@ -5,6 +5,7 @@
  */
 import {
   existsSync,
+  lstatSync,
   mkdirSync,
   readFileSync,
   readdirSync,
@@ -12,6 +13,7 @@ import {
   readlinkSync,
   rmdirSync,
   symlinkSync,
+  unlinkSync,
   writeFileSync,
 } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
@@ -57,6 +59,11 @@ const junctionEntryExists = (parentDir: string, name: string): boolean => {
 
 const removeJunctionEntry = (path: string): void => {
   try {
+    // posix 上目录符号链接不是目录，rmdir 会 ENOTDIR；junction/symlink 只卸占位
+    if (lstatSync(path).isSymbolicLink()) {
+      unlinkSync(path);
+      return;
+    }
     rmdirSync(path);
   } catch (err) {
     if ((err as { code?: string }).code !== 'ENOENT') throw err;

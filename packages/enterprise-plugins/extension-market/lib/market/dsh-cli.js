@@ -26,7 +26,7 @@
 /* global process, Buffer, setTimeout, clearTimeout */
 import { spawn } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
-import { basename, dirname, isAbsolute, join } from 'node:path';
+import { basename, dirname, join, posix, win32 } from 'node:path';
 import { coerceInstallProfile } from './profile.js';
 
 // 官方 CLI 在安装树中的相对位置（resources 与安装根 exe 同级）
@@ -272,10 +272,19 @@ export async function runDshPluginAdd({
   spawnImpl,
   onOutput,
 }) {
-  if (typeof cliPath !== 'string' || cliPath === '' || !isAbsolute(cliPath)) {
+  // 桌面 CLI 在 win32 上是盘符路径；CI 与校验可能在 posix 上跑，两种绝对路径都接受
+  if (
+    typeof cliPath !== 'string' ||
+    cliPath === '' ||
+    !(posix.isAbsolute(cliPath) || win32.isAbsolute(cliPath))
+  ) {
     return { ok: false, message: '官方 CLI 路径缺失或非绝对路径，无法执行插件安装' };
   }
-  if (typeof tarPath !== 'string' || tarPath === '' || !isAbsolute(tarPath)) {
+  if (
+    typeof tarPath !== 'string' ||
+    tarPath === '' ||
+    !(posix.isAbsolute(tarPath) || win32.isAbsolute(tarPath))
+  ) {
     return { ok: false, message: '安装包路径缺失或非绝对路径，无法执行插件安装' };
   }
   if (typeof dshHome !== 'string' || dshHome === '') {

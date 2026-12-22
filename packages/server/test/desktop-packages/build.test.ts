@@ -178,14 +178,17 @@ describe('flipPeSubsystemToGui（launcher.exe 去控制台窗口）', () => {
     expect(() => flipPeSubsystemToGui(mz)).toThrow('无 PE 签名');
   });
 
-  it('真实本机 node.exe（SEA exe 即其字节副本）→ 翻转后子系统为 2', () => {
-    const node = readFileSync(process.execPath);
-    const patched = flipPeSubsystemToGui(node);
-    const result = patched ?? node; // 未来 Node 若改发 GUI 子系统：幂等 null 亦算通过
-    const lfanew = result.readInt32LE(0x3c);
-    expect(result.length).toBe(node.length);
-    expect(result.readUInt16LE(lfanew + 4 + 20 + 68)).toBe(2);
-  });
+  it.skipIf(process.platform !== 'win32')(
+    '真实本机 node.exe（SEA exe 即其字节副本）→ 翻转后子系统为 2',
+    () => {
+      const node = readFileSync(process.execPath);
+      const patched = flipPeSubsystemToGui(node);
+      const result = patched ?? node; // 未来 Node 若改发 GUI 子系统：幂等 null 亦算通过
+      const lfanew = result.readInt32LE(0x3c);
+      expect(result.length).toBe(node.length);
+      expect(result.readUInt16LE(lfanew + 4 + 20 + 68)).toBe(2);
+    },
+  );
 });
 
 describe('启动器 CJS bundle 可加载（esbuild 清空 import.meta.url）', () => {

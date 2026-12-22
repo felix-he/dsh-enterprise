@@ -11,7 +11,7 @@
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { win32 } from 'node:path';
 import { desktopPathsFromInstallRoot, detectDesktop, type ShellConfig } from '../config.js';
 
 const UNINSTALL_ROOTS = [
@@ -60,7 +60,8 @@ export function installRootFromDisplayIcon(icon: string): string | null {
   // 先剥 ",0" 图标索引后缀、再剥首尾引号（带引号形态为 "...exe",0——顺序颠倒会让引号残留在 .exe 判定之后）
   const exe = icon.trim().replace(/,\d+$/, '').replace(/^"|"$/g, '');
   if (!exe.toLowerCase().endsWith('.exe')) return null;
-  return dirname(exe);
+  // DisplayIcon 始终是 Windows 路径；在非 win32 上不能用当前平台的 dirname
+  return win32.dirname(exe);
 }
 
 /** reg.exe 查询（非零退出码/调用失败返回 null） */

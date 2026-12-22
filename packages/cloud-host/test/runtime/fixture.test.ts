@@ -1,6 +1,7 @@
 import { existsSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
+import process from 'node:process';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { writeCloudHostRuntimeDir } from './fixture.js';
@@ -8,7 +9,7 @@ import { writeCloudHostRuntimeDir } from './fixture.js';
 const packageDir = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 
 describe('writeCloudHostRuntimeDir', () => {
-  it('拒绝盘符相对路径，不在包目录下建出名为 C 的目录', () => {
+  it.skipIf(process.platform !== 'win32')('拒绝盘符相对路径，不在包目录下建出名为 C 的目录', () => {
     expect(() => writeCloudHostRuntimeDir(join(packageDir, 'C:'))).toThrow(
       'runtime_fixture_outside_temp',
     );
