@@ -22,7 +22,7 @@
    install -m 600 deploy/env.example /etc/dsh-enterprise/env
    ```
 
-3. 构建镜像并启动。构建机需要源码；Windows 宿主程序要先在 Windows 上生成，见 [开发说明](../docs/development.md)。
+3. 构建镜像并启动。构建机需要源码；Windows 宿主程序要先在 Windows 上生成，见 [开发说明](../DEVELOPMENT.md)。
 
    ```sh
    docker compose build server cloud-host

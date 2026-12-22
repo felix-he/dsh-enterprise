@@ -36,7 +36,7 @@ COPY packages/enterprise-plugins/package.json ./packages/enterprise-plugins/
 COPY packages/server/package.json ./packages/server/
 COPY packages/shared/package.json ./packages/shared/
 
-# 插件客户端构建依赖不入库。版本与 README 的安装命令一致，升版本时两边一起改。
+# 插件客户端构建依赖不入库。版本与 DEVELOPMENT.md 的安装命令一致，升版本时两边一起改。
 RUN npm install --prefix .kb-build-deps \
   esbuild@0.25.4 \
   react-markdown@10.1.0 \

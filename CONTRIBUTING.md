@@ -1,6 +1,6 @@
 # 贡献指南
 
-先读 [README](README.md) 了解产品边界，再读 [开发说明](docs/development.md) 把环境跑起来。产品结论以 [需求基线](docs/02-需求基线.md) 和 [系统架构](docs/04-系统架构.md) 为准。
+先读 [README](README.md) 了解产品边界，再读 [开发说明](DEVELOPMENT.md) 把环境跑起来。
 
 ## 开发约定
 
@@ -12,7 +12,7 @@
 6. 凭据不进 patch、命令行、会话事件、标准输出或审计明细。
 7. 第三方插件用官方 `dsh plugin` 或桌面自带的包管理器，不要用独立的 pnpm、npm 写 profile。
 
-更完整的工程约束见 [工程纪律](docs/06-工程纪律.md)。源码注释约定见 [注释规范](docs/code-style/comment-standard.md)。
+源码注释沿用现有文件头：`@file`、`@desc`、`@author`。
 
 ## 提交前
 

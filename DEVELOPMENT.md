@@ -1,6 +1,6 @@
 # 开发说明
 
-命令在仓库根目录执行。生产部署见 [deploy/README.md](../deploy/README.md)。
+命令在仓库根目录执行。生产部署见 [deploy/README.md](deploy/README.md)。
 
 ## 准备
 
@@ -113,11 +113,11 @@ pnpm --filter @dsh-enterprise/client-shell dev start
 pnpm plugins:build
 ```
 
-细节见 [装配包内容更新](装配包内容更新.md)。
+治理端登记装配包后，员工同步即可拿到新内容。
 
 ## 改专家
 
-在本机 DSH 预设里写。包根要有 `package.json`（含 `dsh.bundle`）、`cordis.patch.yml`、`skills/`。字段见 [系统架构](04-系统架构.md)。
+在本机 DSH 预设里写。包根要有 `package.json`（含 `dsh.bundle`）、`cordis.patch.yml`、`skills/`。
 
 - 企业桌面里用发布专家提交。
 - 或用机器 token 调 `POST /api/presets/:presetId/versions`。草稿在治理端发布后才下发。

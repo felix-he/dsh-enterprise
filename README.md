@@ -15,7 +15,11 @@
 
 桌面是办公室里的主路径。云端是补充形态，不替代官方桌面。
 
-![治理端总览](docs/images/console-overview.png)
+![企业启动器登录](assets/desktop-launcher.png)
+
+![官方桌面中的企业工作台](assets/desktop-dsh.png)
+
+![治理端总览](assets/console-overview.png)
 
 ## 架构
 
@@ -25,7 +29,7 @@
   └─ 监督进程 → 按账号的云 home（dsh web）
 ```
 
-更完整的组件关系见 [系统架构蓝图](docs/系统架构蓝图.md) 和 [系统架构](docs/04-系统架构.md)。术语见 [CONTEXT.md](CONTEXT.md)。
+术语见 [CONTEXT.md](CONTEXT.md)。
 
 ## 运行条件
 
@@ -51,18 +55,16 @@ pnpm dev
 治理端：http://127.0.0.1:5173/console/  
 接口：http://127.0.0.1:3000
 
-然后安装官方桌面，用启动器登录并同步。完整步骤见 [开发说明](docs/development.md)。生产部署见 [deploy/README.md](deploy/README.md)。
+然后安装官方桌面，用启动器登录并同步。完整步骤见 [开发说明](DEVELOPMENT.md)。生产部署见 [deploy/README.md](deploy/README.md)。
 
 ## 文档
 
-| 文档 | 内容 |
-| --- | --- |
-| [开发说明](docs/development.md) | 本机启动、装配包、验收命令 |
-| [需求基线](docs/02-需求基线.md) | 产品范围 |
-| [系统架构](docs/04-系统架构.md) | 桌面发行链 |
-| [知识库](docs/kb/01-需求基线.md) | 授权、检索与投稿 |
-| [云端模式](docs/cloud-host/01-云端模式结论.md) | 按账号的云 home |
-| [生产部署](deploy/README.md) | Linux 单机编排 |
+| 文档                         | 内容                       |
+| ---------------------------- | -------------------------- |
+| [开发说明](DEVELOPMENT.md)   | 本机启动、装配包、验收命令 |
+| [生产部署](deploy/README.md) | Linux 单机编排             |
+| [贡献指南](CONTRIBUTING.md)  | 开发约定与提交前检查       |
+| [安全说明](SECURITY.md)      | 漏洞报告与部署红线         |
 
 ## 安全
 
