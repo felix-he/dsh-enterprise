@@ -6,6 +6,8 @@
 
 Node.js 24 或以上，pnpm 11.7.0，PostgreSQL 16。复制 `.env.example` 为 `.env` 并填写。
 
+内部研发文档不在本仓库。有权限时把内部文档仓检出到仓库根目录的 `docs/`。公开仓忽略该目录。
+
 ```sh
 corepack enable pnpm
 pnpm install
