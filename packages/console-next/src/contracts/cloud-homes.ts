@@ -15,7 +15,8 @@ export type CloudHomeStartFailure =
   | 'materialize_failed'
   | 'image_missing'
   | 'egress_failed'
-  | 'run_failed';
+  | 'run_failed'
+  | 'boot_failed';
 
 export interface CloudHomeView {
   username: string;

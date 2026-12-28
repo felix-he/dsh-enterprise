@@ -28,7 +28,8 @@ interface WebProbeOptions {
 }
 
 const PROBE_PORT = 3080;
-const WEB_START_TIMEOUT_MS = 120_000;
+/** 等待容器日志出现官方 web 启动令牌的最长时间（与云 home 拉起等待共用） */
+export const WEB_START_TIMEOUT_MS = 120_000;
 
 /** 验证登录兑换与浏览器首页，令牌仅通过容器 stdin 传入。 */
 const WEB_HTTP_CHECK = `node -e '

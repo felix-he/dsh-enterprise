@@ -47,6 +47,9 @@ export function needsCloudHomePoll(homes: CloudHomeView[]): boolean {
 /** 开通或拉起未进入 running 时抛 409，供 DangerConfirm 留在对话框内 */
 export function assertCloudHomeRunning(view: CloudHomeView): CloudHomeView {
   if (view.status === 'running') return view;
+  if (view.status === 'stopped' && !view.startFailure) {
+    throw new ApiError('进程未在跑', 409, { error: 'home_not_running' });
+  }
   const code = view.startFailure ?? 'run_failed';
   throw new ApiError(cloudHomeStartFailureMessage(code), 409, { error: code });
 }

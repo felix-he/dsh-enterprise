@@ -11,6 +11,7 @@ import type { DesktopPackage } from '../../src/contracts/desktop';
 import { cloudHomeEntryHref } from '../../src/lib/cloud-home-entry';
 import type { CloudHomeView } from '../../src/contracts/cloud-homes';
 import {
+  assertCloudHomeRunning,
   CLOUD_HOME_STARTING,
   CLOUD_HOME_STATUS,
   CLOUD_HOME_UNPROVISIONED,
@@ -20,6 +21,7 @@ import {
   needsCloudHomePoll,
   publishedDesktopVersions,
 } from '../../src/lib/cloud-homes-view';
+import { ApiError } from '../../src/api';
 
 describe('cloudHomeEntryHref', () => {
   it('入口 URL 放在 hash，桥页查询串为空', () => {
@@ -72,6 +74,32 @@ describe('cloudHomeProcessStatusWord', () => {
     expect(cloudHomeProcessStatusWord(sampleHome({ username: 'a', entryReady: true }))).toEqual(
       CLOUD_HOME_STATUS.running,
     );
+  });
+});
+
+describe('assertCloudHomeRunning', () => {
+  it('stopped 且无 startFailure 时提示进程未在跑，不冒充容器启动失败', () => {
+    const now = new Date().toISOString();
+    const view: CloudHomeView = {
+      username: 'a',
+      port: 18080,
+      status: 'stopped',
+      entryReady: false,
+      runningVersion: null,
+      provisionedAt: now,
+      updatedAt: now,
+      startFailure: null,
+    };
+    try {
+      assertCloudHomeRunning(view);
+      expect.fail('expected throw');
+    } catch (error) {
+      expect(error).toBeInstanceOf(ApiError);
+      const api = error as ApiError;
+      expect(api.message).toBe('进程未在跑');
+      expect(api.status).toBe(409);
+      expect(api.body).toEqual({ error: 'home_not_running' });
+    }
   });
 });
 

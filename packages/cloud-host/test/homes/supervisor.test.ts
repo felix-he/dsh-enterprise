@@ -23,6 +23,7 @@ import { createMockRuntimeInstall, preparedRuntime } from '../runtime/install-mo
 import { DEFAULT_CLOUD_HOME_DOCKER_IMAGE } from '../../src/config.js';
 
 const APPROVED_VERSION = '0.2.2-rc.5';
+const WEB_READY_LOG = 'dsh web: http://172.20.0.2:18080/?token=test-launch-token\n';
 
 function fixtureSupervisor(options?: {
   failOnRunAttempt?: (containerName: string, attempt: number) => boolean;
@@ -32,6 +33,14 @@ function fixtureSupervisor(options?: {
   skipRuntimeBin?: boolean;
   cloudHomeDockerNetwork?: string | null;
   controlPlaneUrl?: string;
+  skipAutoBootLog?: boolean;
+  webBootWaitTimeoutMs?: number;
+  onContainerRun?: (
+    containerId: string,
+    engine: ReturnType<typeof createFakeContainerEngine>,
+  ) => void;
+  failReadLogsFor?: (containerId: string) => boolean;
+  failInspectFor?: (containerId: string) => boolean;
 }) {
   const dataDir = mkdtempSync(join(tmpdir(), 'cloud-host-'));
   const homesDir = join(dataDir, 'homes');
@@ -53,6 +62,12 @@ function fixtureSupervisor(options?: {
   const engine = createFakeContainerEngine({
     failOnRunAttempt: options?.failOnRunAttempt,
     runDelayMs: options?.runDelayMs,
+    failReadLogsFor: options?.failReadLogsFor,
+    failInspectFor: options?.failInspectFor,
+    injectDefaultBootLog: options?.skipAutoBootLog ? false : undefined,
+    onContainerRun: (containerId) => {
+      options?.onContainerRun?.(containerId, engine);
+    },
   });
   const egress = testEgressCoordinator(engine);
   const supervisor = new CloudHomeSupervisor({
@@ -85,6 +100,7 @@ function fixtureSupervisor(options?: {
     materializeDownload: async () => undefined,
     controlPlaneUrl: options?.controlPlaneUrl ?? 'http://server:3000',
     cloudHomeDockerNetwork: options?.cloudHomeDockerNetwork ?? null,
+    webBootWaitTimeoutMs: options?.webBootWaitTimeoutMs ?? 5_000,
   });
   return { supervisor, engine, store, dataDir, approvedStore, runtimeDir };
 }
@@ -155,10 +171,162 @@ describe('CloudHomeSupervisor', () => {
     const { supervisor, engine } = fixtureSupervisor();
     await supervisor.provision('alice');
     const id = [...engine.states.keys()][0]!;
+    engine.setContainerLogs(id, WEB_READY_LOG);
     engine.simulateExit(id);
     await supervisor.handleUnexpectedExit('alice');
     expect((await supervisor.get('alice'))?.status).toBe('running');
     expect(engine.states.size).toBe(1);
+  });
+
+  it('拉起等到日志出现官方令牌后 entryReady 为 true', async () => {
+    const { supervisor } = fixtureSupervisor({
+      skipAutoBootLog: true,
+      onContainerRun: (id, eng) => {
+        setTimeout(() => eng.setContainerLogs(id, WEB_READY_LOG), 40);
+      },
+    });
+    const view = await supervisor.provision('alice');
+    expect(view.status).toBe('running');
+    expect(view.entryReady).toBe(true);
+  });
+
+  it('拉起时容器在令牌前退出则 start-failed boot_failed', async () => {
+    const { supervisor, engine } = fixtureSupervisor({
+      skipAutoBootLog: true,
+      onContainerRun: (id, eng) => {
+        eng.simulateExit(id);
+      },
+    });
+    const view = await supervisor.provision('alice');
+    expect(view.status).toBe('start-failed');
+    expect(view.startFailure).toBe('boot_failed');
+    expect([...engine.states.values()].filter((row) => row.running)).toHaveLength(0);
+  });
+
+  it('启动阶段退出记 boot_failed，轮询不再重建', async () => {
+    const { supervisor, engine } = fixtureSupervisor({
+      skipAutoBootLog: true,
+      webBootWaitTimeoutMs: 80,
+    });
+    await supervisor.provision('alice');
+    const id = [...engine.states.keys()][0]!;
+    engine.simulateExit(id);
+    await supervisor.handleUnexpectedExit('alice');
+    const failed = await supervisor.get('alice');
+    expect(failed?.status).toBe('start-failed');
+    expect(failed?.startFailure).toBe('boot_failed');
+    await supervisor.watchOnce();
+    expect((await supervisor.get('alice'))?.status).toBe('start-failed');
+    expect([...engine.states.values()].filter((row) => row.running)).toHaveLength(0);
+  });
+
+  it('启动等待时 inspect 失败且无令牌不误记 boot_failed', async () => {
+    const { supervisor, engine } = fixtureSupervisor({
+      skipAutoBootLog: true,
+      webBootWaitTimeoutMs: 120,
+      failInspectFor: () => true,
+    });
+    const view = await supervisor.provision('alice');
+    expect(view.status).toBe('running');
+    expect(view.startFailure).toBeNull();
+    expect([...engine.states.values()].filter((row) => row.running)).toHaveLength(1);
+  });
+
+  it('保活 inspect 不可用时既不拆容器也不记失败', async () => {
+    let inspectUnavailable = false;
+    const { supervisor, engine } = fixtureSupervisor({
+      failInspectFor: () => inspectUnavailable,
+    });
+    await supervisor.provision('alice');
+    const id = [...engine.states.keys()][0]!;
+    inspectUnavailable = true;
+    await supervisor.handleUnexpectedExit('alice');
+    expect(engine.states.get(id)?.running).toBe(true);
+    expect((await supervisor.get('alice'))?.status).toBe('running');
+    expect((await supervisor.get('alice'))?.startFailure).toBeNull();
+    await supervisor.watchOnce();
+    expect(engine.states.get(id)?.running).toBe(true);
+    expect((await supervisor.get('alice'))?.status).toBe('running');
+  });
+
+  it('轮询 inspect 不可用时跳过且保留在跑容器', async () => {
+    const { supervisor, engine } = fixtureSupervisor({
+      failInspectFor: () => true,
+    });
+    await supervisor.provision('alice');
+    const id = [...engine.states.keys()][0]!;
+    await supervisor.watchOnce();
+    expect(engine.states.get(id)?.running).toBe(true);
+    expect((await supervisor.get('alice'))?.status).toBe('running');
+    expect((await supervisor.get('alice'))?.startFailure).toBeNull();
+  });
+
+  it('登记容器已从引擎消失时轮询会再拉起', async () => {
+    const { supervisor, engine, store } = fixtureSupervisor();
+    await supervisor.provision('alice');
+    const id = store.get('alice')!.containerId!;
+    await engine.remove(id);
+    expect(store.get('alice')?.containerId).toBe(id);
+    await supervisor.watchOnce();
+    expect((await supervisor.get('alice'))?.status).toBe('running');
+    expect([...engine.states.values()].filter((row) => row.running)).toHaveLength(1);
+  });
+
+  it('启动两次仍无法判定时为 stopped 且轮询再拉起', async () => {
+    let bootRuns = 0;
+    const { supervisor, store, engine } = fixtureSupervisor({
+      skipAutoBootLog: true,
+      webBootWaitTimeoutMs: 80,
+      failReadLogsFor: () => bootRuns <= 2,
+      onContainerRun: (id, eng) => {
+        bootRuns += 1;
+        if (bootRuns <= 2) {
+          eng.simulateExit(id);
+          return;
+        }
+        eng.setContainerLogs(id, WEB_READY_LOG);
+      },
+    });
+    const view = await supervisor.provision('alice');
+    expect(view.status).toBe('stopped');
+    expect(view.startFailure).toBeNull();
+    expect(store.get('alice')?.containerId).toBeTruthy();
+    await supervisor.watchOnce();
+    expect((await supervisor.get('alice'))?.status).toBe('running');
+    expect([...engine.states.values()].filter((row) => row.running)).toHaveLength(1);
+  });
+
+  it('意外退出时读日志失败则再拉起而非 boot_failed', async () => {
+    let exitedId: string | null = null;
+    const { supervisor, engine } = fixtureSupervisor({
+      skipAutoBootLog: true,
+      webBootWaitTimeoutMs: 80,
+      failReadLogsFor: (id) => id === exitedId,
+    });
+    await supervisor.provision('alice');
+    const id = [...engine.states.keys()][0]!;
+    exitedId = id;
+    engine.simulateExit(id);
+    await supervisor.handleUnexpectedExit('alice');
+    expect((await supervisor.get('alice'))?.status).toBe('running');
+    expect((await supervisor.get('alice'))?.startFailure).toBeNull();
+    expect([...engine.states.values()].filter((row) => row.running)).toHaveLength(1);
+  });
+
+  it('boot_failed 后再次 start 可以拉起', async () => {
+    const { supervisor, engine } = fixtureSupervisor({
+      skipAutoBootLog: true,
+      webBootWaitTimeoutMs: 80,
+    });
+    await supervisor.provision('alice');
+    const id = [...engine.states.keys()][0]!;
+    engine.simulateExit(id);
+    await supervisor.handleUnexpectedExit('alice');
+    expect((await supervisor.get('alice'))?.startFailure).toBe('boot_failed');
+    const restarted = await supervisor.start('alice');
+    expect(restarted.status).toBe('running');
+    expect(restarted.startFailure).toBeNull();
+    expect([...engine.states.values()].filter((row) => row.running)).toHaveLength(1);
   });
 
   it('意外退出后拉起失败则 start-failed 且不再自动重试', async () => {
@@ -167,6 +335,7 @@ describe('CloudHomeSupervisor', () => {
     });
     await supervisor.provision('alice');
     const id = [...engine.states.keys()][0]!;
+    engine.setContainerLogs(id, WEB_READY_LOG);
     engine.simulateExit(id);
     await supervisor.handleUnexpectedExit('alice');
     expect((await supervisor.get('alice'))?.status).toBe('start-failed');

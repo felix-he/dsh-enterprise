@@ -15,7 +15,8 @@ export type CloudHomeStartFailure =
   | 'materialize_failed'
   | 'image_missing'
   | 'egress_failed'
-  | 'run_failed';
+  | 'run_failed'
+  | 'boot_failed';
 
 /** 监督进程持久化的一条云 home 登记 */
 export interface CloudHomeRecord {

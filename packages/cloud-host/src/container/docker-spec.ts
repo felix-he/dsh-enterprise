@@ -78,6 +78,7 @@ function trustedHostFlag(trustedAuthority?: string | null): string {
 /**
  * 生成容器内启动命令：取非回环 IPv4 后执行官方 web profile。
  * 物化后的 profiles/web/package.json 存在时，在 root + HOME=/root 下先跑官方 plugin install；挂载目录属主（home_uid）非 root 时再把安装产生的 root 文件 chown 回该属主，属主已是 root 则跳过整颗 home 的 chown。
+ * 安装带 --no-frozen-lockfile：物化或插件装卸后 package.json 与 pnpm-lock.yaml 可能不一致，CI 下 pnpm 默认冻结锁文件，必须允许按当前清单改锁文件。
  * 安装前先 rm -f package.json.lock 与 .plugin-manager/run.json：上次进程被杀后写锁与安装运行态会留在挂载 home 上，新容器 PID 可能与锁内或 run.json 记录的 PID 相同，官方不抢占或会认为安装仍在进行；否则会空等或立即失败，监督进程反复拆容器。
  * trustedAuthority 非空时，两条 node 启动都在 --port 后追加 --trusted-host，让浏览器 Host 通过官方校验。
  * @param port 容器内监听端口（与发布端口一致）
@@ -101,7 +102,7 @@ export function buildWebEntryCommand(
     'if [ -z "$ip" ]; then exit 1; fi',
     `home_uid=$(stat -c %u ${CLOUD_HOME_CONTAINER_PATH})`,
     `home_gid=$(stat -c %g ${CLOUD_HOME_CONTAINER_PATH})`,
-    `if [ -f ${profilePkg} ]; then rm -f ${profilePkgLock} ${profilePluginRunJson}; HOME=/root node '${binEscaped}' plugin --profile web install || exit 1; if [ "$home_uid" != 0 ]; then chown -R "$home_uid:$home_gid" ${CLOUD_HOME_CONTAINER_PATH} || exit 1; fi; fi`,
+    `if [ -f ${profilePkg} ]; then rm -f ${profilePkgLock} ${profilePluginRunJson}; HOME=/root node '${binEscaped}' plugin --profile web install --no-frozen-lockfile || exit 1; if [ "$home_uid" != 0 ]; then chown -R "$home_uid:$home_gid" ${CLOUD_HOME_CONTAINER_PATH} || exit 1; fi; fi`,
     `if [ -f ${CLOUD_HOME_CONTAINER_PATH}/.credentials.yaml ]; then if [ "$home_uid" != 0 ]; then chown "$home_uid:$home_gid" ${CLOUD_HOME_CONTAINER_PATH}/.credentials.yaml || exit 1; fi; chmod 600 ${CLOUD_HOME_CONTAINER_PATH}/.credentials.yaml || exit 1; fi`,
     `export HOME=${CLOUD_HOME_CONTAINER_PATH}`,
     `if [ "$home_uid" != 0 ]; then exec setpriv --reuid="$home_uid" --regid="$home_gid" --clear-groups --inh-caps=-all node '${binEscaped}' --profile web --no-open --host "$ip" --port ${portText}${trustedFlag}; fi`,
@@ -134,9 +135,7 @@ export function buildContainerRunPlan(input: {
       DSH_HOME: CLOUD_HOME_CONTAINER_PATH,
       DSH_ENT_DIR: CLOUD_HOME_ENT_DIR_CONTAINER_PATH,
       // pnpm 10.16 只在 CI 为真时跳过清空 node_modules 的确认；npm_config_confirm_modules_purge 不被安装路径读取。
-      // CI 下未设置 frozen-lockfile 时会默认冻结；显式 false 避免锁不一致导致启动失败。
       CI: 'true',
-      npm_config_frozen_lockfile: 'false',
     },
     mounts: [
       { hostPath: input.homeHostPath, containerPath: CLOUD_HOME_CONTAINER_PATH, readonly: false },

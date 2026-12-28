@@ -64,6 +64,7 @@ function baseDeps(dataDir: string) {
 function makeSupervisor(
   parts: ReturnType<typeof baseDeps>,
   browserHost: string | null,
+  options?: { webBootWaitTimeoutMs?: number },
 ): CloudHomeSupervisor {
   const egress = testEgressCoordinator(parts.engine);
   return new CloudHomeSupervisor({
@@ -84,6 +85,7 @@ function makeSupervisor(
     controlPlaneUrl: 'http://127.0.0.1:3000',
     cloudHomeDockerNetwork: null,
     runtimeInstall: parts.runtimeInstall,
+    webBootWaitTimeoutMs: options?.webBootWaitTimeoutMs ?? 5_000,
   });
 }
 
@@ -130,7 +132,8 @@ describe('登录交接 getEntry', () => {
     expect(new URL(aliceEntry!.url).port).not.toBe(new URL(bobEntry!.url).port);
     expect(await supervisor.getEntry('nobody')).toBeNull();
     const parts2 = baseDeps(mkdtempSync(join(tmpdir(), 'cloud-entry-')));
-    const sup2 = makeSupervisor(parts2, BROWSER_HOST);
+    parts2.engine = createFakeContainerEngine({ injectDefaultBootLog: false });
+    const sup2 = makeSupervisor(parts2, BROWSER_HOST, { webBootWaitTimeoutMs: 80 });
     await sup2.provision('carol');
     expect(await sup2.getEntry('carol')).toBeNull();
   });
@@ -167,6 +170,7 @@ describe('登录交接 getEntry', () => {
         throw new Error('docker logs failed (1)');
       },
       runtimeInstall: parts.runtimeInstall,
+      webBootWaitTimeoutMs: 80,
     });
     await supervisor.provision('erin');
     await expect(supervisor.getEntry('erin')).resolves.toBeNull();
@@ -175,8 +179,10 @@ describe('登录交接 getEntry', () => {
 
 describe('治理视图 entryReady', () => {
   it('容器在跑但日志无令牌时 entryReady 为 false', async () => {
-    const parts = baseDeps(mkdtempSync(join(tmpdir(), 'cloud-entry-')));
-    const supervisor = makeSupervisor(parts, BROWSER_HOST);
+    const dataDir = mkdtempSync(join(tmpdir(), 'cloud-entry-'));
+    const parts = baseDeps(dataDir);
+    parts.engine = createFakeContainerEngine({ injectDefaultBootLog: false });
+    const supervisor = makeSupervisor(parts, BROWSER_HOST, { webBootWaitTimeoutMs: 80 });
     await supervisor.provision('alice');
     expect((await supervisor.get('alice'))?.entryReady).toBe(false);
     const listed = await supervisor.list();

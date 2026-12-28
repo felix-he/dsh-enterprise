@@ -24,7 +24,6 @@ describe('docker run plan', () => {
       DSH_HOME: CLOUD_HOME_CONTAINER_PATH,
       DSH_ENT_DIR: CLOUD_HOME_ENT_DIR_CONTAINER_PATH,
       CI: 'true',
-      npm_config_frozen_lockfile: 'false',
     });
     expect(plan.mounts).toHaveLength(2);
     expect(plan.mounts[0]?.containerPath).toBe(CLOUD_HOME_CONTAINER_PATH);
@@ -41,7 +40,7 @@ describe('docker run plan', () => {
     expect(args).toContain('--cap-add');
     expect(args).toContain('NET_ADMIN');
     expect(args).toContain('CI=true');
-    expect(args).toContain('npm_config_frozen_lockfile=false');
+    expect(args).not.toContain('npm_config_frozen_lockfile=false');
     expect(args.filter((a) => a === '--mount')).toHaveLength(2);
     expect(args).not.toContain('-v');
     expect(args.some((a) => a.includes('type=bind') && a.includes('readonly'))).toBe(true);
@@ -85,11 +84,13 @@ describe('buildWebEntryCommand', () => {
     const bin = `${CLOUD_RUNTIME_CONTAINER_PATH}/node_modules/@deepseek-ai/dsh/lib/bin.js`;
     const cmd = buildWebEntryCommand(18080);
     expect(cmd).toContain(installSnippet);
-    expect(cmd).toContain(`plugin --profile web install || exit 1`);
+    expect(cmd).toContain(`plugin --profile web install --no-frozen-lockfile || exit 1`);
     const chownHomeSnippet = `if [ "$home_uid" != 0 ]; then chown -R "$home_uid:$home_gid" ${CLOUD_HOME_CONTAINER_PATH} || exit 1; fi`;
     expect(cmd).toContain(chownHomeSnippet);
     const exportIdx = cmd.indexOf(`export HOME=${CLOUD_HOME_CONTAINER_PATH}`);
-    const pluginInstallIdx = cmd.indexOf(`plugin --profile web install || exit 1`);
+    const pluginInstallIdx = cmd.indexOf(
+      `plugin --profile web install --no-frozen-lockfile || exit 1`,
+    );
     const chownHomeIdx = cmd.indexOf(`chown -R "$home_uid:$home_gid"`);
     expect(chownHomeIdx).toBeGreaterThan(pluginInstallIdx);
     expect(exportIdx).toBeGreaterThan(chownHomeIdx);
@@ -98,13 +99,15 @@ describe('buildWebEntryCommand', () => {
     expect(exportIdx).toBeGreaterThan(installIdx);
     const installBlock = cmd.slice(installIdx, exportIdx);
     expect(installBlock).not.toContain('--trusted-host');
-    expect(installBlock).not.toMatch(/plugin --profile web install.*--host/);
-    expect(installBlock).not.toMatch(/plugin --profile web install.*--port/);
-    expect(cmd).toContain(`HOME=/root node '${bin}' plugin --profile web install`);
+    expect(installBlock).not.toMatch(/plugin --profile web install --no-frozen-lockfile.*--host/);
+    expect(installBlock).not.toMatch(/plugin --profile web install --no-frozen-lockfile.*--port/);
+    expect(cmd).toContain(
+      `HOME=/root node '${bin}' plugin --profile web install --no-frozen-lockfile`,
+    );
     expect(cmd).toContain(profileInstallRm);
     expect(cmd).toContain(profilePluginRunJson);
     const rmIdx = cmd.indexOf(profileInstallRm);
-    const pluginIdx = cmd.indexOf('plugin --profile web install');
+    const pluginIdx = cmd.indexOf('plugin --profile web install --no-frozen-lockfile');
     expect(rmIdx).toBeGreaterThan(-1);
     expect(pluginIdx).toBeGreaterThan(rmIdx);
     expect(cmd).not.toContain(`rm -f ${profilePkg};`);

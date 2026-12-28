@@ -5,6 +5,7 @@
  */
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { setTimeout as delay } from 'node:timers/promises';
 import type { ApprovedRuntimeStore } from '../runtime/approved-runtime-store.js';
 import { buildContainerRunPlan } from '../container/docker-spec.js';
 import { containerLoopbackServerUrl } from '../container/host-gateway.js';
@@ -39,9 +40,11 @@ import { assertProvisionableUsername, cloudContainerName } from './username-safe
 import { buildCloudHomeEntryUrl } from '../login/build-entry-url.js';
 import {
   createEngineWebLaunchTokenReader,
+  probeWebLaunchTokenFromLogs,
   readWebLaunchTokenFromLogs,
   type ContainerLogReader,
 } from '../login/read-web-launch-token.js';
+import { WEB_START_TIMEOUT_MS } from '../runtime/web-probe.js';
 import {
   PluginActionRunner,
   PluginActionError,
@@ -78,7 +81,12 @@ export interface SupervisorDeps {
   cloudHomeDockerNetwork: string | null;
   /** 按版本在容器内安装 @deepseek-ai/dsh；全局串行 */
   runtimeInstall: RuntimeInstallPort;
+  /** 等待官方 web 启动令牌的最长时间；默认与运行时 Web 验收一致 */
+  webBootWaitTimeoutMs?: number;
 }
+
+/** 新建容器拉起后等待官方 web 启动令牌的结果 */
+type ContainerBootWaitOutcome = 'ready' | 'boot_failed' | 'pending' | 'exited_uncertain';
 
 /** 当前时刻 ISO 字符串 */
 function nowIso(): string {
@@ -258,7 +266,7 @@ export class CloudHomeSupervisor {
         if (!stillRunning) return;
         if (await this.idleProbe.hasActiveAgentTurn(current.homeHostPath)) return;
         await this.stopContainerOnly(current);
-        await this.startUnlocked(row.username, false);
+        await this.startUnlocked(row.username, false, false);
       });
     }
   }
@@ -284,7 +292,7 @@ export class CloudHomeSupervisor {
 
   /** 拉起或重启指定 home 容器 */
   async start(username: string): Promise<CloudHomeView> {
-    return this.userSerial.run(username, () => this.startUnlocked(username, true));
+    return this.userSerial.run(username, () => this.startUnlocked(username, true, false));
   }
 
   /** 停用 home 并标记不再自动拉起 */
@@ -317,18 +325,39 @@ export class CloudHomeSupervisor {
         const row = this.deps.store.get(username);
         if (!row || row.deactivated) return;
         await this.stopContainerOnly(row);
-        await this.startUnlocked(username, false);
+        await this.startUnlocked(username, false, false);
       });
     }
   }
 
-  /** 由引擎回调或轮询触发：未停用时意外退出后再拉起 */
+  /**
+   * 由引擎回调或轮询触发。
+   * 日志里已有官方启动令牌，视为运行中意外退出，再拉起。
+   * 启动阶段就退出则记 boot_failed，不再自动重建；之后仍可由 start 再拉起。
+   */
   async handleUnexpectedExit(username: string): Promise<void> {
     const record = this.deps.store.get(username);
     if (!record || record.deactivated) return;
-    await this.userSerial
-      .run(username, () => this.startUnlocked(username, false))
-      .then(() => undefined);
+    await this.userSerial.run(username, async () => {
+      const current = this.deps.store.get(username);
+      if (!current || current.deactivated) return;
+      if (current.containerId) {
+        const runningState = await this.deps.engine.probeRunning(current.containerId);
+        if (runningState === 'running') return;
+        if (runningState === 'unavailable') return;
+        const probe = await probeWebLaunchTokenFromLogs(
+          this.readContainerLogs,
+          current.containerId,
+        );
+        if (probe.status === 'absent') {
+          await this.deps.engine.remove(current.containerId).catch(() => undefined);
+          current.containerId = null;
+          this.markStartFailed(current, 'boot_failed');
+          return;
+        }
+      }
+      await this.startUnlocked(username, false, false);
+    });
   }
 
   /** 启动定时轮询意外退出与待升级处理 */
@@ -356,7 +385,7 @@ export class CloudHomeSupervisor {
     const existing = this.deps.store.get(username);
     if (existing) {
       writeCloudHomeIdentity(existing.homeHostPath, username);
-      return this.startUnlocked(username, true);
+      return this.startUnlocked(username, true, false);
     }
     const all = this.deps.store.loadAll();
     const port = allocatePort(all, this.deps.basePort);
@@ -376,40 +405,50 @@ export class CloudHomeSupervisor {
       updatedAt: ts,
     };
     this.deps.store.upsert(record);
-    return this.startUnlocked(username, true);
+    return this.startUnlocked(username, true, false);
   }
 
   /** 无锁拉起：过门闩、物化、跑容器并下发出口 */
-  private async startUnlocked(username: string, reactivate: boolean): Promise<CloudHomeView> {
+  private async startUnlocked(
+    username: string,
+    reactivate: boolean,
+    bootRecoveryPass: boolean,
+  ): Promise<CloudHomeView> {
     let record = this.deps.store.get(username);
     if (!record) throw new Error('not provisioned');
     if (reactivate) record.deactivated = false;
     else if (record.deactivated) return await this.viewFor(record);
-    if (record.containerId && (await this.deps.engine.isRunning(record.containerId))) {
-      const approved = this.deps.approvedStore.load()?.desktopVersion ?? null;
-      if (approved !== null && record.runningVersion === approved) {
-        record.status = 'running';
-        record.startFailure = null;
-        record.updatedAt = nowIso();
-        this.deps.store.upsert(record);
+    if (record.containerId) {
+      const runningState = await this.deps.engine.probeRunning(record.containerId);
+      if (runningState === 'unavailable') {
         return await this.viewFor(record);
       }
-      if (approved !== null && record.runningVersion !== approved) {
-        if (await this.idleProbe.hasActiveAgentTurn(record.homeHostPath)) {
-          record.pendingRuntimeUpgrade = true;
+      if (runningState === 'running') {
+        const approved = this.deps.approvedStore.load()?.desktopVersion ?? null;
+        if (approved !== null && record.runningVersion === approved) {
+          record.status = 'running';
+          record.startFailure = null;
+          record.updatedAt = nowIso();
+          this.deps.store.upsert(record);
+          return await this.viewFor(record);
+        }
+        if (approved !== null && record.runningVersion !== approved) {
+          if (await this.idleProbe.hasActiveAgentTurn(record.homeHostPath)) {
+            record.pendingRuntimeUpgrade = true;
+            record.status = 'running';
+            record.updatedAt = nowIso();
+            this.deps.store.upsert(record);
+            return await this.viewFor(record);
+          }
+          await this.stopContainerOnly(record);
+          record = this.deps.store.get(username);
+          if (!record) throw new Error('not provisioned');
+        } else {
           record.status = 'running';
           record.updatedAt = nowIso();
           this.deps.store.upsert(record);
           return await this.viewFor(record);
         }
-        await this.stopContainerOnly(record);
-        record = this.deps.store.get(username);
-        if (!record) throw new Error('not provisioned');
-      } else {
-        record.status = 'running';
-        record.updatedAt = nowIso();
-        this.deps.store.upsert(record);
-        return await this.viewFor(record);
       }
     }
     const approved = this.deps.approvedStore.load();
@@ -464,12 +503,66 @@ export class CloudHomeSupervisor {
         await this.deps.egress.applyForRecord(record);
       } catch {
         await this.rollbackContainerAfterEgressFailure(record);
+        return toView(record);
       }
     } catch {
       record.containerId = null;
       return this.markStartFailed(record, 'run_failed');
     }
+    const boot = await this.waitForContainerBoot(record);
+    if (boot === 'boot_failed') {
+      if (record.containerId) {
+        await this.deps.engine.remove(record.containerId).catch(() => undefined);
+        record.containerId = null;
+      }
+      return this.markStartFailed(record, 'boot_failed');
+    }
+    if (boot === 'exited_uncertain') {
+      if (!bootRecoveryPass) {
+        if (record.containerId) {
+          await this.deps.engine.remove(record.containerId).catch(() => undefined);
+          record.containerId = null;
+        }
+        return this.startUnlocked(username, reactivate, true);
+      }
+      record.status = 'stopped';
+      record.runningVersion = null;
+      record.updatedAt = nowIso();
+      this.deps.store.upsert(record);
+      return toView(record);
+    }
     return await this.viewFor(record);
+  }
+
+  /**
+   * docker run 成功后阻塞到令牌出现、容器在令牌前退出，或超时。
+   * 超时且容器仍在跑时不记 boot_failed，由轮询与 UI「启动中」承接。
+   */
+  private async waitForContainerBoot(record: CloudHomeRecord): Promise<ContainerBootWaitOutcome> {
+    const containerId = record.containerId;
+    if (!containerId) return 'pending';
+    const timeoutMs = this.deps.webBootWaitTimeoutMs ?? WEB_START_TIMEOUT_MS;
+    const deadline = Date.now() + timeoutMs;
+    const classify = async (): Promise<ContainerBootWaitOutcome | null> => {
+      const runningState = await this.deps.engine.probeRunning(containerId);
+      const probe = await probeWebLaunchTokenFromLogs(this.readContainerLogs, containerId);
+      if (probe.status === 'token') return 'ready';
+      if (runningState === 'unavailable') return null;
+      if (runningState === 'stopped') {
+        if (probe.status === 'absent') return 'boot_failed';
+        return 'exited_uncertain';
+      }
+      return null;
+    };
+    while (Date.now() < deadline) {
+      const outcome = await classify();
+      if (outcome) return outcome;
+      await delay(500);
+    }
+    const finalOutcome = await classify();
+    if (finalOutcome === 'ready' || finalOutcome === 'boot_failed') return finalOutcome;
+    if (finalOutcome === 'exited_uncertain') return 'exited_uncertain';
+    return 'pending';
   }
 
   /** 记 start-failed 与稳定原因码并返回治理视图 */
@@ -533,8 +626,11 @@ export class CloudHomeSupervisor {
         (record.pendingMaterializeRestart || record.pendingRuntimeUpgrade) &&
         record.containerId
       ) {
-        const running = await this.deps.engine.isRunning(record.containerId);
-        if (running && !(await this.idleProbe.hasActiveAgentTurn(record.homeHostPath))) {
+        const pendingState = await this.deps.engine.probeRunning(record.containerId);
+        if (
+          pendingState === 'running' &&
+          !(await this.idleProbe.hasActiveAgentTurn(record.homeHostPath))
+        ) {
           record.pendingMaterializeRestart = false;
           record.pendingRuntimeUpgrade = false;
           record.updatedAt = nowIso();
@@ -543,14 +639,15 @@ export class CloudHomeSupervisor {
             const row = this.deps.store.get(record.username);
             if (!row) return;
             await this.stopContainerOnly(row);
-            await this.startUnlocked(record.username, false);
+            await this.startUnlocked(record.username, false, false);
           });
           continue;
         }
       }
       if (record.deactivated || !record.containerId) continue;
-      const running = await this.deps.engine.isRunning(record.containerId);
-      if (running) {
+      const runningState = await this.deps.engine.probeRunning(record.containerId);
+      if (runningState === 'unavailable') continue;
+      if (runningState === 'running') {
         if (record.status !== 'running') {
           record.status = 'running';
           record.updatedAt = nowIso();
@@ -588,7 +685,7 @@ export class CloudHomeSupervisor {
       const record = this.deps.store.get(username);
       if (record && !record.deactivated) {
         await this.stopContainerOnly(record);
-        return this.startUnlocked(username, false);
+        return this.startUnlocked(username, false, false);
       }
     }
     const row = this.deps.store.get(username);
@@ -625,7 +722,7 @@ export class CloudHomeSupervisor {
         record.updatedAt = nowIso();
         this.deps.store.upsert(record);
         await this.stopContainerOnly(record);
-        return this.startUnlocked(username, false);
+        return this.startUnlocked(username, false, false);
       }
     }
     record.updatedAt = nowIso();

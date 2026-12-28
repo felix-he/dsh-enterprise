@@ -13,6 +13,7 @@ export const CLOUD_HOME_START_FAILURE: Record<CloudHomeStartFailure, string> = {
   image_missing: '镜像不存在',
   egress_failed: '出站策略失败',
   run_failed: '容器启动失败',
+  boot_failed: '进程启动失败',
 };
 
 /** 将 startFailure 码转为列表与确认框用短句 */

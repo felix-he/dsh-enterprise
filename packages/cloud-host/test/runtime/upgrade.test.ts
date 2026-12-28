@@ -105,6 +105,7 @@ function fixture(options?: {
     controlPlaneUrl: 'http://127.0.0.1:3000',
     cloudHomeDockerNetwork: null,
     runtimeInstall,
+    webBootWaitTimeoutMs: 5_000,
   });
   return {
     supervisor,
@@ -191,6 +192,7 @@ describe('云 home 官方运行时升级', () => {
     const id = store.get('alice')?.containerId;
     expect(id).toBeTruthy();
     versionReports.set(join(runtimeDir, V2), V1);
+    engine.setContainerLogs(id!, 'dsh web: http://172.20.0.2:18080/?token=test-launch-token\n');
     engine.simulateExit(id!);
     await supervisor.handleUnexpectedExit('alice');
     expect((await supervisor.get('alice'))?.status).toBe('start-failed');
@@ -303,6 +305,7 @@ describe('云 home 官方运行时升级', () => {
       controlPlaneUrl: 'http://127.0.0.1:3000',
       cloudHomeDockerNetwork: null,
       runtimeInstall,
+      webBootWaitTimeoutMs: 5_000,
     });
     await expect(supervisor.approveRuntime(V1, null)).rejects.toThrow('runtime_not_ready');
     expect(approvedStore.load()?.desktopVersion).toBe(V1);
