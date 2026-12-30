@@ -1,130 +1,132 @@
-# 开发说明
+# Development
 
-命令在仓库根目录执行。生产部署见 [deploy/README.md](deploy/README.md)。
+English | [简体中文](DEVELOPMENT.zh-CN.md)
 
-## 准备
+Run commands from the repository root. For production deployment, see [deploy/README.md](deploy/README.md).
 
-Node.js 24 或以上，pnpm 11.7.0，PostgreSQL 16。复制 `.env.example` 为 `.env` 并填写。
+## Prepare
 
-内部研发文档不在本仓库。有权限时把内部文档仓检出到仓库根目录的 `docs/`。公开仓忽略该目录。
+Node.js 24 or later, pnpm 11.7.0, and PostgreSQL 16. Copy `.env.example` to `.env` and fill it in.
+
+Internal R&D documents are not in this repository. If you have access, check out the internal docs repository into `docs/` at the repository root. The public repository ignores that directory.
 
 ```sh
 corepack enable pnpm
 pnpm install
-# 生成装配包签名密钥，写入 keys/。不入库。
+# Generate artifact signing keys into keys/. Not committed.
 pnpm keys:generate
-# 建表。可重复执行。
+# Create tables. Safe to run more than once.
 pnpm --filter @dsh-enterprise/server exec tsx scripts/apply-migrations.ts
-# 创建管理员。用户名已存在则跳过。
+# Create the administrator. Skips if the username already exists.
 pnpm --filter @dsh-enterprise/server db:seed
 ```
 
-`pnpm keys:generate` 写出的是开发密钥。仓库里的 `packages/client-shell/src/assets/public.pem` 与这套开发公钥对应。生产环境必须另行生成。
+`pnpm keys:generate` writes development keys. `packages/client-shell/src/assets/public.pem` in this repository matches that development public key. Production must generate a separate key pair.
 
-## 启动
+## Start
 
 ```sh
-# 同时启动接口和治理端。
+# Start the API and the governance console together.
 pnpm dev
 ```
 
-|          |                                |
-| -------- | ------------------------------ |
-| 接口     | http://127.0.0.1:3000          |
-| 健康检查 | http://127.0.0.1:3000/health   |
-| 治理端   | http://127.0.0.1:5173/console/ |
+|              |                                |
+| ------------ | ------------------------------ |
+| API          | http://127.0.0.1:3000          |
+| Health check | http://127.0.0.1:3000/health   |
+| Console      | http://127.0.0.1:5173/console/ |
 
-分开启动时先 `pnpm dev:server`，再 `pnpm dev:console`。治理端构建或更新后重启接口，http://127.0.0.1:3000/ 才会打开治理端。
+To start them separately, run `pnpm dev:server` first, then `pnpm dev:console`. After the console is built or updated, restart the API before http://127.0.0.1:3000/ will open the console.
 
-## 监督进程
+## Supervisor
 
-只在 Linux 上跑。`.env` 按示例填写 `CLOUD_HOST_TOKEN`、`CLOUD_HOST_BROWSER_HOST`。分机再填 `CLOUD_HOST_LISTEN_HOST`、`CLOUD_HOST_CONTROL_PLANE_URL`。
+Runs on Linux only. Fill `CLOUD_HOST_TOKEN` and `CLOUD_HOST_BROWSER_HOST` in `.env` as in the example. For a separate host, also fill `CLOUD_HOST_LISTEN_HOST` and `CLOUD_HOST_CONTROL_PLANE_URL`.
 
 ```sh
-# 构建云 home 底镜像。监督进程使用本地标签，不读仓库地址。
+# Build the cloud-home base image. The supervisor uses the local tag and does not read a registry address.
 docker build -t dsh-enterprise-cloud-home:node24 -f packages/cloud-host/Dockerfile packages/cloud-host
-# 启动监督进程。不会自动开通账号。
+# Start the supervisor. It does not provision accounts automatically.
 pnpm dev:cloud-host
 ```
 
-在治理端「云端」页开通。
+Provision accounts on the Cloud page in the governance console.
 
-## 官方桌面
+## Official desktop
 
-1. 打开 <https://download.deepseek.com/dsh-desk/feeds/win-x64/stable.yml>，下载其中 `path` 的安装包并安装。
-2. 安装目录用 `%LOCALAPPDATA%\Programs\DeepSeek Harness` 或 `C:\Program Files\DeepSeek Harness`。其他目录要自己填 `config.json`。
+1. Open <https://download.deepseek.com/dsh-desk/feeds/win-x64/stable.yml>, download the installer named in `path`, and install it.
+2. Use `%LOCALAPPDATA%\Programs\DeepSeek Harness` or `C:\Program Files\DeepSeek Harness` as the install directory. For any other directory, fill in `config.json` yourself.
 
-## 登录
+## Sign in
 
-用户名和密码用 `.env` 的管理员。下面的 `admin` 与示例一致，改过就换掉。
+Use the administrator username and password from `.env`. The `admin` value below matches the example; replace it if you changed it.
 
 ```sh
-# 第一次会写下 ~/.dsh-enterprise/config.json 并退出。
+# The first run writes ~/.dsh-enterprise/config.json and exits.
 pnpm --filter @dsh-enterprise/client-shell dev login -u admin
 ```
 
-核对 `~/.dsh-enterprise/config.json`：`serverUrl` 为 `http://127.0.0.1:3000`，`desktopExePath` 和 `desktopRuntimeJson` 指向安装目录。后两项为空就删掉该文件，装好桌面后重做。再执行一次登录，输入密码，直到打印「登录成功」。
+Check `~/.dsh-enterprise/config.json`: `serverUrl` is `http://127.0.0.1:3000`, and `desktopExePath` and `desktopRuntimeJson` point at the install directory. If the last two are empty, delete that file, finish installing the desktop, and run login again. Sign in again and enter the password until it prints 「登录成功」.
 
-换一套本机数据时设置 `DSH_ENT_DIR`。
+Set `DSH_ENT_DIR` to use a different local data directory.
 
-## 装配包
+## Artifacts
 
 ```powershell
 Set-ExecutionPolicy -Scope CurrentUser -ExecutionPolicy RemoteSigned
 ```
 
-治理端「桌面安装包」纳入官方最新版，发布为当前下发。没有 `ENTERPRISE_SERVER_URL` 时封装会被拒绝。
+On the Desktop packages page in the governance console, include the latest official version and publish it as the current rollout. Packing is rejected when `ENTERPRISE_SERVER_URL` is missing.
 
 ```sh
-# 装配包编译侧边栏界面用的依赖，放在 .kb-build-deps/，不入库。
-# @flowershow/remark-wiki-link 固定 3.4.0：更高版本没有 dist，知识库界面构建会失败。
+# Dependencies used to compile the artifact sidebar UI live in .kb-build-deps/ and are not committed.
+# Pin @flowershow/remark-wiki-link at 3.4.0: later versions have no dist, and the knowledge-base UI build fails.
 npm install --prefix .kb-build-deps esbuild@0.25.4 react-markdown@10.1.0 remark-gfm@4.0.1 @flowershow/remark-wiki-link@3.4.0
-# <当前下发版本> 换成治理端「桌面安装包」里当前下发的版本号。
+# Replace <当前下发版本> with the current rollout version from Desktop packages in the governance console.
 pnpm plugins:pack -- --desktop-version <当前下发版本>
 ```
 
-把终端打印的 tar 上传到治理端「装配包」页。生产环境可在治理端点「生成装配包」。
+Upload the tar printed in the terminal to the Artifacts page in the governance console. In production you can click Generate artifact in the console.
 
-## 本机桌面
+## Local desktop
 
 ```sh
-# 下载装配包到企业桌面。服务器上还没有装配包时会失败。
+# Download the artifact to the enterprise desktop. Fails if the server has no artifact yet.
 pnpm --filter @dsh-enterprise/client-shell dev sync
-# 打开官方桌面，使用企业 home。
+# Open the official desktop with the enterprise home.
 pnpm --filter @dsh-enterprise/client-shell dev start
 ```
 
 ```sh
-# 从已发布专家复制个人副本。<presetId> 换成治理端里的专家标识。
+# Copy a personal preset from a published preset. Replace <presetId> with the preset id in the governance console.
 pnpm --filter @dsh-enterprise/client-shell dev copy <presetId>
 ```
 
-## 改插件
+## Change plugins
 
 ```sh
-# 构建并写入本机企业桌面。home 里还没有这些插件目录时会失败，先执行上面的 sync。
+# Build and write into the local enterprise desktop. Fails if those plugin directories are not in the home yet; run sync above first.
 pnpm plugins:dev-home
-# 先完全退出正在运行的桌面。不要接着 sync，同步会盖掉刚写入的文件。
+# Fully quit the running desktop first. Do not run sync next; sync overwrites the files just written.
 pnpm --filter @dsh-enterprise/client-shell dev start
 ```
 
-发给所有人时重新 `plugins:pack` 并上传。
+To ship to everyone, run `plugins:pack` again and upload.
 
 ```sh
-# 只编译界面，不写入桌面。
+# Compile the UI only; do not write to the desktop.
 pnpm plugins:build
 ```
 
-治理端登记装配包后，员工同步即可拿到新内容。
+After the governance console registers the artifact, employees sync to receive the new content.
 
-## 改专家
+## Change presets
 
-在本机 DSH 预设里写。包根要有 `package.json`（含 `dsh.bundle`）、`cordis.patch.yml`、`skills/`。
+Author them in a local DSH preset. The package root needs `package.json` (including `dsh.bundle`), `cordis.patch.yml`, and `skills/`.
 
-- 企业桌面里用发布专家提交。
-- 或用机器 token 调 `POST /api/presets/:presetId/versions`。草稿在治理端发布后才下发。
+- Submit with the publish-preset flow in the enterprise desktop.
+- Or call `POST /api/presets/:presetId/versions` with a machine token. Drafts are rolled out only after they are published in the governance console.
 
-## 检查
+## Checks
 
 ```sh
 pnpm check
@@ -133,49 +135,49 @@ pnpm test
 pnpm build
 ```
 
-下面的验收连接真实数据库。`verify:artifact-sync` 和 `verify:governance` 不要同时跑。`verify:kb` 需要本机已有 vault `obsidian-kb`，或设置 `KB_VERIFY_SOURCE_DIR` 指向一份含 markdown 的笔记库。
+The acceptance commands below connect to a real database. Do not run `verify:artifact-sync` and `verify:governance` at the same time. `verify:kb` needs a local vault named `obsidian-kb`, or `KB_VERIFY_SOURCE_DIR` pointing at a notes vault that contains markdown.
 
 ```sh
-# 登录、机器登记、专家上报、权益清单、会话撤销
+# Sign-in, machine registration, preset reporting, entitlement list, session revoke
 pnpm verify:control-plane
-# 装配包构建、登记、sync 物化、篡改拒绝、版本守卫
+# Artifact build, registration, sync materialization, tamper rejection, version guard
 pnpm verify:artifact-sync
-# 发布与禁用、账号、个人副本、治理端托管
+# Publish and disable, accounts, personal copies, console hosting
 pnpm verify:governance
-# 专家提交通道
+# Preset submit channel
 pnpm verify:preset-submit
-# 插件市场
+# Plugin market
 pnpm verify:extension-market
-# 桌面安装包
+# Desktop packages
 pnpm verify:desktop-packages
-# 知识库
+# Knowledge base
 pnpm verify:kb
-# 装配包透视
+# Artifact visibility
 pnpm verify:artifact-visibility
 ```
 
-本机有官方桌面时再跑。没有安装会跳过。
+Run the following when the official desktop is installed locally. They skip if it is not installed.
 
 ```sh
-# 桌面客户端配置契约诊断
+# Desktop client config contract diagnosis
 pnpm contract:dump-config
-# 本机 app-update.yml 是否指向企业升级源
+# Whether local app-update.yml points at the enterprise update source
 pnpm contract:desktop-update
 ```
 
-## 构建镜像
+## Build images
 
-在有源码的 Linux 上。先在 Windows 生成宿主程序，再把 `host.exe` 和 `.src-stamp` 放进源码树。两者缺失或与源码不一致时，构建会停。
+Do this on Linux with the source tree. First generate the host program on Windows, then place `host.exe` and `.src-stamp` in the source tree. The build stops if either file is missing or does not match the source.
 
 ```powershell
 powershell -File packages/client-shell/host/build.ps1
 ```
 
 ```sh
-# 从源码构建后端和监督进程。
+# Build the backend and supervisor from source.
 docker compose build server cloud-host
-# 云 home 底镜像不是编排服务，单独构建。
+# The cloud-home base image is not a compose service; build it separately.
 docker build -t dsh-enterprise-cloud-home:node24 -f packages/cloud-host/Dockerfile packages/cloud-host
 ```
 
-如果要把镜像推到自己的仓库，给上述镜像打上仓库标签后再 `docker compose push`。换已批准的桌面版本不用重建云 home 底镜像。
+To push images to your own registry, tag the images above with the registry address, then run `docker compose push`. Changing an approved desktop version does not require rebuilding the cloud-home base image.

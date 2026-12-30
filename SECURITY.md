@@ -1,27 +1,29 @@
-# 安全说明
+# Security
 
-## 报告漏洞
+English | [简体中文](SECURITY.zh-CN.md)
 
-请不要在公开 Issue 里提交未修复的漏洞细节、真实口令、令牌或知识库正文。
+## Report a vulnerability
 
-通过仓库的私密渠道报告：在 GitHub 仓库打开 **Security → Report a vulnerability**。如果该入口尚未开启，先开一个不含利用细节的 Issue，说明需要私下联系。
+Do not put unfixed vulnerability details, real passwords, tokens, or knowledge-base text in a public issue.
 
-报告里请写清影响范围、复现条件和你建议的修复方向。不要附带生产数据。
+Report through the repository private channel: open **Security → Report a vulnerability** on the GitHub repository. If that entry is not enabled yet, open an issue without exploit details and say that you need a private contact.
 
-## 部署时必须改掉的默认值
+In the report, state the impact, reproduction conditions, and the fix direction you recommend. Do not attach production data.
 
-- `.env` 和 `deploy/env.example` 里的示例口令
+## Defaults that must be changed before deployment
+
+- Sample passwords in `.env` and `deploy/env.example`
 - `CLOUD_HOST_TOKEN`
-- 数据库口令
-- 装配包签名密钥。仓库里的 `packages/client-shell/src/assets/public.pem` 只对应开发默认公钥，生产环境必须另行生成并替换
+- Database password
+- Artifact signing keys. `packages/client-shell/src/assets/public.pem` in this repository matches only the default development public key. Production must generate a separate pair and replace it.
 
-## 暴露面
+## Exposure
 
-- 治理端和接口默认监听本机或内网。不要把未加固的实例直接放到公网。
-- 生产编排把数据库端口 `5433` 发布到全部网卡，口令是唯一门槛。
-- 云 home 监督进程挂载 Docker 套接字，等同于宿主机上的高权限。
-- 知识库正文、会话和模型密钥按现有设计留在服务端或本机 home，不要把 `data/`、`.env`、`keys/` 提交进仓库。
+- The governance console and API listen on localhost or the intranet by default. Do not put an unhardened instance on the public internet.
+- Production compose publishes database port `5433` on all interfaces. The password is the only barrier.
+- The cloud-home supervisor mounts the Docker socket, which is equivalent to high privilege on the host.
+- Knowledge-base text, sessions, and model keys stay on the server or in the local home by current design. Do not commit `data/`, `.env`, or `keys/`.
 
-## 支持范围
+## Support scope
 
-安全修复针对默认分支的当前代码。本项目依赖官方 DeepSeek Harness 运行时，上游漏洞按其官方渠道处理。
+Security fixes apply to the current code on the default branch. This project depends on the official DeepSeek Harness runtime. Handle upstream vulnerabilities through the official upstream channel.

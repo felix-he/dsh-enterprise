@@ -1,17 +1,19 @@
-# 变更说明
+# Changelog
 
-本文件记录仓库发行版本。装配包、桌面安装包、插件和官方 DSH 桌面版本由治理端分别管理，不与这里的版本号绑定。
+English | [简体中文](CHANGELOG.zh-CN.md)
+
+This file records repository release versions. Artifact, desktop package, plugin, and official DSH desktop versions are managed separately in the governance console and are not tied to the version numbers here.
 
 ## 0.1.1
 
-- 云 home 启动安装允许按当前插件清单改锁文件，避免清单与锁文件不一致时容器反复重建。
-- 启动等到官方 web 就绪；确认启动失败后停止自动重建。inspect 或日志证据不足时继续保活。
+- Cloud-home startup install may rewrite the lockfile to match the current plugin list, so a mismatch between the list and the lockfile does not keep recreating the container.
+- Startup waits until official web is ready. After a confirmed start failure, automatic rebuild stops. If inspect or log evidence is insufficient, the process stays alive.
 
 ## 0.1.0
 
-首次公开发布。
+First public release.
 
-- 提供企业治理端、控制面接口、企业启动器和云端 home 监督进程。
-- 支持装配包签名下发、专家与插件治理、账号、知识库授权、模型配置和桌面安装包管理。
-- 默认从源码运行。暂不发布公共容器镜像或安装包。
-- 许可为 Apache-2.0。
+- Provides the enterprise governance console, control-plane API, enterprise launcher, and cloud-home supervisor.
+- Supports signed artifact rollout, preset and plugin governance, accounts, knowledge-base grants, model configuration, and desktop package management.
+- Runs from source by default. Public container images and installers are not published yet.
+- Licensed under Apache-2.0.

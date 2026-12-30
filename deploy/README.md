@@ -1,28 +1,30 @@
-# 生产部署
+# Production deployment
 
-把 `docker-compose.yml` 和 `deploy/` 放到 Linux 上。下面的命令在含 `docker-compose.yml` 的目录执行。默认从源码构建。PostgreSQL 用编排里的容器。
+English | [简体中文](README.zh-CN.md)
 
-如果已经把镜像推到自己的仓库，设置 `DSH_SERVER_IMAGE`、`DSH_CLOUD_HOST_IMAGE`、`DSH_POSTGRES_IMAGE` 后再拉取。
+Put `docker-compose.yml` and `deploy/` on Linux. Run the commands below in the directory that contains `docker-compose.yml`. The default is to build from source. PostgreSQL uses the container in the compose file.
 
-## 第一次
+If you have already pushed images to your own registry, set `DSH_SERVER_IMAGE`, `DSH_CLOUD_HOST_IMAGE`, and `DSH_POSTGRES_IMAGE`, then pull.
 
-1. 开发机执行 `pnpm keys:generate`。生产环境不要沿用开发密钥，另行生成后把这两个文件拷到生产机，私钥 `chmod 600`：
+## First time
+
+1. Run `pnpm keys:generate` on a development machine. Do not reuse development keys in production. Generate a separate pair, copy these two files to the production host, and `chmod 600` the private key:
 
    ```text
    /etc/dsh-enterprise/keys/signing.pem
    /etc/dsh-enterprise/keys/signing.pub.pem
    ```
 
-2. 准备目录和口令。已有 `/etc/dsh-enterprise/env` 时不要覆盖，按文件里的注释改完再启动。示例里的地址和口令必须改掉。
+2. Prepare directories and passwords. If `/etc/dsh-enterprise/env` already exists, do not overwrite it; edit it according to the comments in the file before starting. Sample addresses and passwords must be changed.
 
    ```sh
    mkdir -p /etc/dsh-enterprise/keys /var/lib/dsh-enterprise/data /var/lib/dsh-enterprise/postgres /var/lib/dsh-enterprise/cloud-host
-   # 数据库容器里的 postgres 用户是 999。
+   # The postgres user in the database container is 999.
    chown 999:999 /var/lib/dsh-enterprise/postgres
    install -m 600 deploy/env.example /etc/dsh-enterprise/env
    ```
 
-3. 构建镜像并启动。构建机需要源码；Windows 宿主程序要先在 Windows 上生成，见 [开发说明](../DEVELOPMENT.md)。
+3. Build images and start. The build machine needs the source tree. Generate the Windows host program on Windows first; see [Development](../DEVELOPMENT.md).
 
    ```sh
    docker compose build server cloud-host
@@ -30,44 +32,44 @@
    docker build -t dsh-enterprise-cloud-home:node24 -f packages/cloud-host/Dockerfile packages/cloud-host
    ```
 
-   没有源码、只拉已有镜像时：
+   If you have no source tree and only pull existing images:
 
    ```sh
    docker compose pull
    docker compose up -d
    ```
 
-   这时还要把云 home 底镜像准备成监督进程使用的本地标签 `dsh-enterprise-cloud-home:node24`。
+   In that case, also prepare the cloud-home base image under the local tag `dsh-enterprise-cloud-home:node24` used by the supervisor.
 
-在治理端「云端」页开通账号。
+Provision accounts on the Cloud page in the governance console.
 
-| 用途     | 地址                                                |
-| -------- | --------------------------------------------------- |
-| 治理端   | `http://<局域网 IP>:3000/console/`                  |
-| 健康检查 | `http://<局域网 IP>:3000/health`                    |
-| 数据库   | `<局域网 IP>:5433`，用户 `dsh`，库 `dsh_enterprise` |
-| 监督进程 | `<局域网 IP>:3921`                                  |
-| 云 home  | `<局域网 IP>:18080` 起                              |
+| Purpose      | Address                                                |
+| ------------ | ------------------------------------------------------ |
+| Console      | `http://<LAN IP>:3000/console/`                        |
+| Health check | `http://<LAN IP>:3000/health`                          |
+| Database     | `<LAN IP>:5433`, user `dsh`, database `dsh_enterprise` |
+| Supervisor   | `<LAN IP>:3921`                                        |
+| Cloud home   | `<LAN IP>:18080` and up                                |
 
-数据库端口发布在全部网卡上，口令是唯一门槛。不要把这套编排直接暴露到公网。
+The database port is published on all interfaces. The password is the only barrier. Do not expose this compose stack directly to the public internet.
 
-## 更新
+## Update
 
-从源码更新时重新 `docker compose build` 再 `up -d`。只拉镜像时不要加 `--build`。不要省略服务名，否则会把数据库镜像再处理一次。
+When updating from source, run `docker compose build` again, then `up -d`. When only pulling images, do not add `--build`. Do not omit the service name, or the database image will be processed again.
 
 ```sh
-# 只更新后端。数据目录保留，迁移在启动时执行。
+# Update the backend only. The data directory is kept; migrations run at startup.
 docker compose pull server
 docker compose up -d server
 ```
 
-只更新监督进程时，把 `server` 换成 `cloud-host`。两个都更新时写成 `server cloud-host`。
+To update only the supervisor, replace `server` with `cloud-host`. To update both, write `server cloud-host`.
 
-云 home 底镜像有变时再构建或拉取，并保持本地标签 `dsh-enterprise-cloud-home:node24`。换已批准的桌面版本不用换这只镜像。
+When the cloud-home base image changes, rebuild or pull it and keep the local tag `dsh-enterprise-cloud-home:node24`. Changing an approved desktop version does not require replacing this image.
 
-## 重装云端运行时
+## Reinstall the cloud runtime
 
-`<版本>` 用治理端已批准的桌面版本。在云 home 镜像里安装，不要在宿主机上 `npm install`。不要删除仍被账号容器挂着的旧版本目录。
+Use an approved desktop version from the governance console for `<版本>`. Install inside the cloud-home image; do not `npm install` on the host. Do not delete an old version directory that an account container still mounts.
 
 ```sh
 mkdir -p /var/lib/dsh-enterprise/cloud-host/runtime/<版本>
@@ -78,4 +80,4 @@ docker run --rm \
   sh -c "npm install @deepseek-ai/dsh@<版本>"
 ```
 
-第一次在这台机器打出的企业安装包，在一台 Windows 员工机安装并登录。
+Install and sign in with the first enterprise installer produced on this machine on one Windows employee computer.
