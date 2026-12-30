@@ -1,6 +1,6 @@
 # 安全说明
 
-[English](SECURITY.md) | 简体中文
+[English](../SECURITY.md) | 简体中文
 
 ## 报告漏洞
 

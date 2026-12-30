@@ -1,8 +1,8 @@
 # 开发说明
 
-[English](DEVELOPMENT.md) | 简体中文
+[English](../DEVELOPMENT.md) | 简体中文
 
-命令在仓库根目录执行。生产部署见 [deploy/README.zh-CN.md](deploy/README.zh-CN.md)。
+命令在仓库根目录执行。生产部署见 [deploy.md](deploy.md)。
 
 ## 准备
 

@@ -1,6 +1,6 @@
 # Production deployment
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](../zh-CN/deploy.md)
 
 Put `docker-compose.yml` and `deploy/` on Linux. Run the commands below in the directory that contains `docker-compose.yml`. The default is to build from source. PostgreSQL uses the container in the compose file.
 

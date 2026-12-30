@@ -1,6 +1,6 @@
 # Development
 
-English | [简体中文](DEVELOPMENT.zh-CN.md)
+English | [简体中文](zh-CN/DEVELOPMENT.md)
 
 Run commands from the repository root. For production deployment, see [deploy/README.md](deploy/README.md).
 

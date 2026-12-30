@@ -1,6 +1,6 @@
 # 生产部署
 
-[English](README.md) | 简体中文
+[English](../deploy/README.md) | 简体中文
 
 把 `docker-compose.yml` 和 `deploy/` 放到 Linux 上。下面的命令在含 `docker-compose.yml` 的目录执行。默认从源码构建。PostgreSQL 用编排里的容器。
 
@@ -24,7 +24,7 @@
    install -m 600 deploy/env.example /etc/dsh-enterprise/env
    ```
 
-3. 构建镜像并启动。构建机需要源码；Windows 宿主程序要先在 Windows 上生成，见 [开发说明](../DEVELOPMENT.zh-CN.md)。
+3. 构建镜像并启动。构建机需要源码；Windows 宿主程序要先在 Windows 上生成，见 [开发说明](DEVELOPMENT.md)。
 
    ```sh
    docker compose build server cloud-host

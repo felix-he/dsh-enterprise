@@ -1,6 +1,6 @@
 # Changelog
 
-English | [简体中文](CHANGELOG.zh-CN.md)
+English | [简体中文](zh-CN/CHANGELOG.md)
 
 This file records repository release versions. Artifact, desktop package, plugin, and official DSH desktop versions are managed separately in the governance console and are not tied to the version numbers here.
 

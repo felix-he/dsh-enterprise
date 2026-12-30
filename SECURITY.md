@@ -1,6 +1,6 @@
 # Security
 
-English | [简体中文](SECURITY.zh-CN.md)
+English | [简体中文](zh-CN/SECURITY.md)
 
 ## Report a vulnerability
 

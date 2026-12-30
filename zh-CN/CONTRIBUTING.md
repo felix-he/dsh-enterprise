@@ -1,8 +1,8 @@
 # 贡献指南
 
-[English](CONTRIBUTING.md) | 简体中文
+[English](../CONTRIBUTING.md) | 简体中文
 
-先读 [README](README.zh-CN.md) 了解产品边界，再读 [开发说明](DEVELOPMENT.zh-CN.md) 把环境跑起来。
+先读 [README](README.md) 了解产品边界，再读 [开发说明](DEVELOPMENT.md) 把环境跑起来。
 
 ## 开发约定
 
@@ -32,4 +32,4 @@ pnpm test
 
 对外文档只写当前结论、约束和用法。不要把客户方案、报价、内部排期或本机路径写进仓库。
 
-仓库发行版本写在根目录 `package.json`，变更记入 [CHANGELOG.zh-CN.md](CHANGELOG.zh-CN.md)。发布时打 `v` 开头的 tag，例如 `v0.1.0`。
+仓库发行版本写在根目录 `package.json`，变更记入 [CHANGELOG.md](CHANGELOG.md)。发布时打 `v` 开头的 tag，例如 `v0.1.0`。

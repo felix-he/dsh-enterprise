@@ -1,6 +1,6 @@
 # DSH Enterprise
 
-English | [简体中文](README.zh-CN.md)
+English | [简体中文](zh-CN/README.md)
 
 Self-hosted enterprise control plane for DeepSeek Harness (DSH). On top of official DSH, it manages artifacts, presets, plugins and skills, accounts, knowledge-base grants, model configuration, desktop packages, and per-account cloud homes.
 
@@ -30,8 +30,6 @@ Governance console / control plane
   ├─ Enterprise launcher → official desktop DSH
   └─ Supervisor → per-account cloud home (dsh web)
 ```
-
-See [CONTEXT.md](CONTEXT.md) for terms.
 
 ## Requirements
 
@@ -68,14 +66,6 @@ Then install the official desktop, sign in with the launcher, and sync. Full ste
 | [Changelog](CHANGELOG.md)                 | Repository release versions                        |
 | [Contributing](CONTRIBUTING.md)           | Development conventions and pre-commit checks      |
 | [Security](SECURITY.md)                   | Vulnerability reporting and deployment constraints |
-
-## Security
-
-Sample passwords, development signing keys, and the database port must not be used in production. Read [SECURITY.md](SECURITY.md) before deployment.
-
-## Contributing
-
-See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 

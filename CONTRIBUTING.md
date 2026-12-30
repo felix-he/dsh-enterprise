@@ -1,6 +1,6 @@
 # Contributing
 
-English | [简体中文](CONTRIBUTING.zh-CN.md)
+English | [简体中文](zh-CN/CONTRIBUTING.md)
 
 Read the [README](README.md) for product boundaries, then [Development](DEVELOPMENT.md) to bring the environment up.
 
